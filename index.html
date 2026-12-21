@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#081023">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Steady Plan">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PulsePlan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="WFH and newborn-friendly sustainable weight loss and maintenance planner">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230f766e%22%2F%3E%3Cpath%20d%3D%22M352%20152c-74%200-144%2038-174%20108-18%2042-16%2086-6%20116l34-14c12%2018%2032%2030%2058%2030%2078%200%20132-74%20132-180%200-32-18-60-44-60zm-118%20190c-12%200-22-4-30-10%2018-32%2048-68%2092-92-28%2030-46%2066-52%20100-4%202-6%202-10%202z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Steady Plan — Sustainable Weight Loss &amp; Maintenance</title>
+<title>PulsePlan — Sustainable Weight Loss &amp; Maintenance</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -25,25 +25,27 @@ tailwind.config = {
     extend: {
       fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
       colors: {
-        canvas: '#faf9f7',
+        canvas: '#f4f6fa',
         surface: '#ffffff',
-        muted: '#f2f0ec',
-        ink: '#18181b',
-        sub: '#64748b',
-        sage: { 50: '#eef7f3', 100: '#d6efe4', 600: '#0f766e', 700: '#0d5e58' },
-        amberwarm: { 50: '#fef8ec', 100: '#fdecce', 600: '#b45309', 700: '#92400e' }
+        muted: '#eaeef5',
+        ink: '#081023',
+        sub: '#52607a',
+        navy: { 800: '#101d3b', 900: '#081023', 950: '#050a16' },
+        pulse: { 50: '#fff4ed', 100: '#ffe4d4', 500: '#ff6e1a', 600: '#ff5c00', 700: '#d94d00' },
+        sage: { 50: '#fff4ed', 100: '#ffe4d4', 600: '#ff5c00', 700: '#c74500' },
+        amberwarm: { 50: '#fef7ea', 100: '#fde6bd', 600: '#b45309', 700: '#92400e' }
       }
     }
   }
 };
 </script>
 <style>
-  html, body { background: #faf9f7; color: #18181b; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
-  header { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  html, body { background: #f4f6fa; color: #081023; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { background: #081023; padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
   main { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
   footer { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
-  .tab-btn[aria-selected="true"] { background: #18181b; color: #ffffff; }
-  .day-pill[aria-pressed="true"] { background: #18181b; color: #ffffff; border-color: #18181b; }
+  .tab-btn[aria-selected="true"] { background: #ff5c00; color: #ffffff; }
+  .day-pill[aria-pressed="true"] { background: #081023; color: #ffffff; border-color: #081023; }
   .day-pill[aria-pressed="true"] .pill-sub { color: rgba(255,255,255,0.72); }
   .check-row input:checked + span { text-decoration: line-through; color: #94a3b8; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -53,22 +55,20 @@ tailwind.config = {
 <body class="min-h-screen flex flex-col">
 
 <!-- Top Header -->
-<header class="sticky top-0 z-30 bg-canvas/95 backdrop-blur border-b border-zinc-200/80">
+<header class="sticky top-0 z-30 bg-navy-900 text-white shadow-sm">
   <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-xl bg-sage-600 text-white flex items-center justify-center shrink-0">
-        <i data-lucide="leaf" class="w-4 h-4"></i>
-      </div>
+      <img src="./icon-192.png" alt="PulsePlan" class="w-9 h-9 rounded-xl shrink-0 border border-white/10">
       <div class="min-w-0">
-        <h1 class="text-sm font-semibold tracking-tight leading-tight truncate">Steady Plan</h1>
-        <p class="text-xs text-sub leading-tight truncate">WFH &amp; newborn-friendly 4-week ramp</p>
+        <h1 class="text-sm font-semibold tracking-tight leading-tight text-white truncate">PulsePlan</h1>
+        <p class="text-xs text-slate-300 leading-tight truncate">WFH &amp; newborn-friendly 4-week ramp</p>
       </div>
     </div>
 
-    <nav class="flex items-center gap-1 bg-muted p-1 rounded-xl shrink-0" role="tablist" aria-label="App views">
+    <nav class="flex items-center gap-1 bg-white/10 p-1 rounded-xl shrink-0" role="tablist" aria-label="App views">
       <button type="button" role="tab" data-tab="today" aria-selected="true" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap">Today</button>
-      <button type="button" role="tab" data-tab="workout" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 transition whitespace-nowrap">Workout</button>
-      <button type="button" role="tab" data-tab="weight" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 transition whitespace-nowrap">Trend</button>
+      <button type="button" role="tab" data-tab="workout" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white transition whitespace-nowrap">Workout</button>
+      <button type="button" role="tab" data-tab="weight" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white transition whitespace-nowrap">Trend</button>
     </nav>
   </div>
 </header>
@@ -178,7 +178,7 @@ tailwind.config = {
           <p id="today-activity-desc" class="text-sm text-sub leading-snug mt-0.5">10–15 min easy walk (fake commute or stroller). No pressure to lift yet.</p>
         </div>
       </div>
-      <button type="button" id="btn-open-workout" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition">
+      <button type="button" id="btn-open-workout" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-medium hover:bg-navy-800 transition">
         <span>Open Workout</span>
         <i data-lucide="arrow-right" class="w-4 h-4"></i>
       </button>
@@ -250,7 +250,7 @@ tailwind.config = {
         <p class="text-sm font-semibold" id="wo-sync-label">Saving progress to Day 1</p>
         <p class="text-xs text-sub">Blocks checked above are remembered automatically even if you pause and come back later.</p>
       </div>
-      <button type="button" id="btn-complete-day-workout" class="shrink-0 px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition">
+      <button type="button" id="btn-complete-day-workout" class="shrink-0 px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-medium hover:bg-navy-800 transition">
         Mark Today's Workout Done
       </button>
     </div>
@@ -367,7 +367,7 @@ tailwind.config = {
 
 <!-- Toast -->
 <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
-  <div class="bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg" id="toast-text">Saved</div>
+  <div class="bg-navy-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg" id="toast-text">Saved</div>
 </div>
 
 <script>
@@ -649,7 +649,8 @@ tailwind.config = {
     document.querySelectorAll('.tab-btn').forEach(btn => {
       const active = btn.dataset.tab === tab;
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
-      btn.classList.toggle('text-zinc-600', !active);
+      btn.classList.toggle('text-slate-200', !active);
+      btn.classList.toggle('hover:text-white', !active);
     });
     document.getElementById('view-today').classList.toggle('hidden', tab !== 'today');
     document.getElementById('view-workout').classList.toggle('hidden', tab !== 'workout');
@@ -683,7 +684,7 @@ tailwind.config = {
     document.querySelectorAll('.week-btn').forEach(btn => {
       const w = Number(btn.dataset.week);
       const active = w === dayInfo.week;
-      btn.className = `week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition ${active ? 'bg-zinc-900 text-white' : 'bg-muted text-zinc-600 hover:text-zinc-900'}`;
+      btn.className = `week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition ${active ? 'bg-navy-900 text-white' : 'bg-muted text-zinc-600 hover:text-zinc-900'}`;
     });
     document.getElementById('week-summary-pill').textContent = `Day ${dayInfo.day} / 28`;
 
@@ -776,7 +777,7 @@ tailwind.config = {
         const row = document.createElement('label');
         row.className = 'check-row flex items-start gap-3 py-2.5 cursor-pointer select-none';
         row.innerHTML = `
-          <input type="checkbox" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-teal-700 shrink-0 cursor-pointer">
+          <input type="checkbox" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-orange-600 shrink-0 cursor-pointer">
           <span class="text-sm leading-snug text-zinc-800">${labelText}</span>
         `;
         row.querySelector('input').addEventListener('change', (e) => {
@@ -932,7 +933,7 @@ tailwind.config = {
 
     document.querySelectorAll('.wo-tab-btn').forEach(btn => {
       const active = btn.dataset.workout === key;
-      btn.className = `wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition ${active ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`;
+      btn.className = `wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition ${active ? 'bg-navy-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`;
     });
 
     const container = document.getElementById('workout-blocks-container');
@@ -944,7 +945,7 @@ tailwind.config = {
       card.innerHTML = `
         <label class="flex items-start justify-between gap-3 cursor-pointer">
           <div class="flex items-start gap-3 min-w-0">
-            <input type="checkbox" ${done ? 'checked' : ''} class="mt-1 w-4 h-4 rounded accent-teal-700 shrink-0 cursor-pointer">
+            <input type="checkbox" ${done ? 'checked' : ''} class="mt-1 w-4 h-4 rounded accent-orange-600 shrink-0 cursor-pointer">
             <div class="min-w-0">
               <h3 class="text-sm font-semibold ${done ? 'line-through text-zinc-500' : 'text-zinc-900'}">${block.title}</h3>
               <p class="text-xs text-sub mt-0.5">${block.rounds}</p>
@@ -973,7 +974,7 @@ tailwind.config = {
       completeBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700 transition';
     } else {
       completeBtn.textContent = "Mark Today's Workout Done";
-      completeBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition';
+      completeBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-medium hover:bg-navy-800 transition';
     }
     updateTimerUI();
   }
@@ -1006,7 +1007,7 @@ tailwind.config = {
   function renderWeightView() {
     document.querySelectorAll('.unit-btn').forEach(btn => {
       const active = btn.dataset.unit === state.unit;
-      btn.className = `unit-btn px-2.5 py-1 rounded-lg text-xs font-medium transition ${active ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`;
+      btn.className = `unit-btn px-2.5 py-1 rounded-lg text-xs font-medium transition ${active ? 'bg-navy-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`;
     });
     document.getElementById('w-unit-label').textContent = state.unit;
 
@@ -1068,8 +1069,8 @@ tailwind.config = {
             {
               label: `7-Day Trend (${state.unit})`,
               data: rolling.map(r => r.avg),
-              borderColor: '#0f766e',
-              backgroundColor: 'rgba(15,118,110,0.08)',
+              borderColor: '#ff5c00',
+              backgroundColor: 'rgba(255,92,0,0.10)',
               pointRadius: 3,
               borderWidth: 2.5,
               fill: true,
