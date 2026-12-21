@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steady Plan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="WFH and newborn-friendly sustainable weight loss and maintenance planner">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230f766e%22%2F%3E%3Cpath%20d%3D%22M352%20152c-74%200-144%2038-174%20108-18%2042-16%2086-6%20116l34-14c12%2018%2032%2030%2058%2030%2078%200%20132-74%20132-180%200-32-18-60-44-60zm-118%20190c-12%200-22-4-30-10%2018-32%2048-68%2092-92-28%2030-46%2066-52%20100-4%202-6%202-10%202z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Steady Plan — Sustainable Weight Loss &amp; Maintenance</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+      colors: {
+        canvas: '#faf9f7',
+        surface: '#ffffff',
+        muted: '#f2f0ec',
+        ink: '#18181b',
+        sub: '#64748b',
+        sage: { 50: '#eef7f3', 100: '#d6efe4', 600: '#0f766e', 700: '#0d5e58' },
+        amberwarm: { 50: '#fef8ec', 100: '#fdecce', 600: '#b45309', 700: '#92400e' }
+      }
+    }
+  }
+};
+</script>
+<style>
+  html, body { background: #faf9f7; color: #18181b; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  main { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+  footer { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+  .tab-btn[aria-selected="true"] { background: #18181b; color: #ffffff; }
+  .day-pill[aria-pressed="true"] { background: #18181b; color: #ffffff; border-color: #18181b; }
+  .day-pill[aria-pressed="true"] .pill-sub { color: rgba(255,255,255,0.72); }
+  .check-row input:checked + span { text-decoration: line-through; color: #94a3b8; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- Top Header -->
+<header class="sticky top-0 z-30 bg-canvas/95 backdrop-blur border-b border-zinc-200/80">
+  <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-sage-600 text-white flex items-center justify-center shrink-0">
+        <i data-lucide="leaf" class="w-4 h-4"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm font-semibold tracking-tight leading-tight truncate">Steady Plan</h1>
+        <p class="text-xs text-sub leading-tight truncate">WFH &amp; newborn-friendly 4-week ramp</p>
+      </div>
+    </div>
+
+    <nav class="flex items-center gap-1 bg-muted p-1 rounded-xl shrink-0" role="tablist" aria-label="App views">
+      <button type="button" role="tab" data-tab="today" aria-selected="true" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap">Today</button>
+      <button type="button" role="tab" data-tab="workout" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 transition whitespace-nowrap">Workout</button>
+      <button type="button" role="tab" data-tab="weight" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 transition whitespace-nowrap">Trend</button>
+    </nav>
+  </div>
+</header>
+
+<main class="flex-1 w-full max-w-3xl mx-auto px-4 py-5 space-y-5">
+
+  <!-- ==================== TODAY VIEW ==================== -->
+  <section id="view-today" class="space-y-4">
+
+    <!-- Week Selector + Day Strip -->
+    <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5" role="group" aria-label="Select week">
+          <button type="button" data-week="1" class="week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Wk 1</button>
+          <button type="button" data-week="2" class="week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Wk 2</button>
+          <button type="button" data-week="3" class="week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Wk 3</button>
+          <button type="button" data-week="4" class="week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Wk 4</button>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" id="btn-prev-day" class="p-1.5 rounded-lg hover:bg-muted text-zinc-600 transition" aria-label="Previous day">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="week-summary-pill" class="text-xs font-medium text-sub tabular-nums px-1">Day 1 / 28</span>
+          <button type="button" id="btn-next-day" class="p-1.5 rounded-lg hover:bg-muted text-zinc-600 transition" aria-label="Next day">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 7 Day Pills -->
+      <div id="day-strip" class="grid grid-cols-7 gap-1.5"></div>
+    </div>
+
+    <!-- Day Header + Survival Mode Toggle -->
+    <div id="day-hero" class="rounded-2xl p-4 sm:p-5 border transition-colors bg-surface border-zinc-200/70 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="day-phase-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-50 text-sage-700">Week 1 · Floor Building</span>
+            <span id="day-progress-badge" class="text-xs font-medium text-sub tabular-nums">0 of 5 done</span>
+          </div>
+          <h2 id="day-title" class="text-xl font-semibold tracking-tight mt-1">Day 1 — Observe &amp; Hydrate</h2>
+          <p id="day-subtitle" class="text-sm text-sub mt-0.5">Set up desk water and notice your normal routine without pressure.</p>
+        </div>
+
+        <!-- One-Tap Survival Mode Toggle -->
+        <button type="button" id="btn-survival" aria-pressed="false" class="shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+          <span id="survival-label">Survival Mode</span>
+        </button>
+      </div>
+
+      <!-- Survival Mode Supportive Banner -->
+      <div id="survival-banner" class="hidden rounded-xl bg-amberwarm-50 border border-amberwarm-100 p-3.5 text-sm text-amberwarm-700 flex items-start gap-2.5">
+        <i data-lucide="heart-handshake" class="w-4 h-4 mt-0.5 shrink-0 text-amberwarm-600"></i>
+        <div>
+          <p class="font-semibold leading-snug">Rough-sleep mode is on — today still counts as a win.</p>
+          <p class="mt-0.5 text-amberwarm-700/90 leading-snug">Eat at maintenance calories (no steep deficit), anchor protein and water, and swap strength work for a gentle walk or rest. Never treat a tired day as failure.</p>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-muted rounded-full overflow-hidden">
+        <div id="day-progress-bar" class="h-full bg-sage-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Daily Action Checklists Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Habits & Desk Movement Card -->
+      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="footprints" class="w-4 h-4 text-sage-600"></i>
+            <h3 class="text-sm font-semibold">Habits &amp; WFH Movement</h3>
+          </div>
+          <span id="step-goal-badge" class="text-xs font-medium text-sub bg-muted px-2 py-0.5 rounded-full tabular-nums">Baseline</span>
+        </div>
+        <div id="checklist-habits" class="divide-y divide-zinc-100"></div>
+      </div>
+
+      <!-- Balanced Plate & Quick Protein Card -->
+      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="utensils" class="w-4 h-4 text-sage-600"></i>
+            <h3 class="text-sm font-semibold">Balanced Plate &amp; Meals</h3>
+          </div>
+          <span id="nutrition-mode-badge" class="text-xs font-medium text-sage-700 bg-sage-50 px-2 py-0.5 rounded-full">80/20 Flex</span>
+        </div>
+        <div id="checklist-nutrition" class="divide-y divide-zinc-100"></div>
+        <p class="text-xs text-sub bg-muted/70 rounded-xl p-2.5 leading-relaxed">
+          <strong class="font-medium text-zinc-700">Under-5-min WFH defaults:</strong> Greek yogurt + berries, hard-boiled eggs, rotisserie chicken wrap, cottage cheese + pre-washed veggies.
+        </p>
+      </div>
+    </div>
+
+    <!-- Today's Activity / Workout Preview Card -->
+    <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3 min-w-0">
+        <div id="today-activity-icon-wrap" class="w-10 h-10 rounded-xl bg-sage-50 text-sage-700 flex items-center justify-center shrink-0">
+          <i data-lucide="dumbbell" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <p id="today-activity-label" class="text-xs font-medium text-sub uppercase tracking-wide">Today's Movement</p>
+          <h3 id="today-activity-title" class="text-base font-semibold leading-snug">Gentle Desk Mobility &amp; Baseline Walk</h3>
+          <p id="today-activity-desc" class="text-sm text-sub leading-snug mt-0.5">10–15 min easy walk (fake commute or stroller). No pressure to lift yet.</p>
+        </div>
+      </div>
+      <button type="button" id="btn-open-workout" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition">
+        <span>Open Workout</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Week Focus Strip -->
+    <div class="bg-muted/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+      <div>
+        <span class="font-semibold text-zinc-800" id="week-focus-title">Week 1 focus:</span>
+        <span class="text-zinc-600" id="week-focus-desc">Set up desk water, move trigger snacks out of reach, and observe your actual daily steps.</span>
+      </div>
+      <span class="text-xs font-medium text-sub whitespace-nowrap tabular-nums" id="week-completion-stat">0 / 7 days active</span>
+    </div>
+  </section>
+
+  <!-- ==================== WORKOUT VIEW ==================== -->
+  <section id="view-workout" class="hidden space-y-4">
+
+    <!-- Session Selector -->
+    <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-semibold tracking-tight">Pause-Friendly Home Strength</h2>
+          <p class="text-xs text-sub">20–30 min in short superset blocks. Baby wakes up? Tap Pause—even one block counts as a win.</p>
+        </div>
+        <div class="flex items-center gap-1 bg-muted p-1 rounded-xl shrink-0" role="group" aria-label="Choose workout">
+          <button type="button" data-workout="A" class="wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Session A</button>
+          <button type="button" data-workout="B" class="wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Session B</button>
+          <button type="button" data-workout="R" class="wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Recovery</button>
+        </div>
+      </div>
+
+      <!-- Rest / Block Timer -->
+      <div class="bg-muted/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-surface border border-zinc-200/80 flex items-center justify-center shrink-0">
+            <i data-lucide="timer" class="w-5 h-5 text-sage-600"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-sub" id="timer-status-label">Rest / block timer (ready)</p>
+            <p class="text-3xl font-semibold tracking-tight tabular-nums leading-tight" id="timer-display">01:00</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-preset="30" class="preset-btn px-2.5 py-1 rounded-lg bg-surface border border-zinc-200 text-xs font-medium hover:bg-zinc-50 transition">30s</button>
+            <button type="button" data-preset="45" class="preset-btn px-2.5 py-1 rounded-lg bg-surface border border-zinc-200 text-xs font-medium hover:bg-zinc-50 transition">45s</button>
+            <button type="button" data-preset="60" class="preset-btn px-2.5 py-1 rounded-lg bg-surface border border-zinc-200 text-xs font-medium hover:bg-zinc-50 transition">60s</button>
+            <button type="button" data-preset="90" class="preset-btn px-2.5 py-1 rounded-lg bg-surface border border-zinc-200 text-xs font-medium hover:bg-zinc-50 transition">90s</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-timer-toggle" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-sage-600 text-white text-xs font-semibold hover:bg-sage-700 transition inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span id="timer-toggle-text">Start</span>
+            </button>
+            <button type="button" id="btn-timer-reset" class="px-3 py-2 rounded-xl bg-surface border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workout Blocks -->
+    <div id="workout-blocks-container" class="space-y-3"></div>
+
+    <!-- Sync Workout Complete to Selected Day -->
+    <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-semibold" id="wo-sync-label">Saving progress to Day 1</p>
+        <p class="text-xs text-sub">Blocks checked above are remembered automatically even if you pause and come back later.</p>
+      </div>
+      <button type="button" id="btn-complete-day-workout" class="shrink-0 px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition">
+        Mark Today's Workout Done
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== WEIGHT TREND VIEW ==================== -->
+  <section id="view-weight" class="hidden space-y-4">
+
+    <!-- Quick Entry Form -->
+    <div class="bg-surface rounded-2xl p-4 sm:p-5 border border-zinc-200/70 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-semibold tracking-tight">Calm Weight Trend Tracker</h2>
+          <p class="text-xs text-sub">Log when convenient. Daily spikes of 1–3 lb are usually water, sodium, stress, or poor sleep—watch the 7-day average.</p>
+        </div>
+        <div class="flex items-center gap-1 bg-muted p-1 rounded-xl shrink-0" role="group" aria-label="Weight unit">
+          <button type="button" data-unit="lb" class="unit-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">lb</button>
+          <button type="button" data-unit="kg" class="unit-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">kg</button>
+        </div>
+      </div>
+
+      <form id="weight-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+        <div class="sm:col-span-5">
+          <label for="w-date" class="block text-xs font-medium text-sub mb-1">Date</label>
+          <input type="date" id="w-date" required class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-sage-600/30 focus:border-sage-600">
+        </div>
+        <div class="sm:col-span-4">
+          <label for="w-value" class="block text-xs font-medium text-sub mb-1">Weight (<span id="w-unit-label">lb</span>)</label>
+          <input type="number" id="w-value" step="0.1" min="20" max="700" placeholder="e.g. 185.4" required class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-canvas text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sage-600/30 focus:border-sage-600">
+        </div>
+        <div class="sm:col-span-3">
+          <button type="submit" class="w-full px-4 py-2 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700 transition">Save Entry</button>
+        </div>
+      </form>
+      <p id="weight-form-error" class="hidden text-xs text-red-600 font-medium"></p>
+    </div>
+
+    <!-- Trend Summary KPIs -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm">
+        <p class="text-xs text-sub">Latest check-in</p>
+        <p class="text-xl font-semibold tabular-nums mt-0.5" id="stat-latest">—</p>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm">
+        <p class="text-xs text-sub">7-day trend avg</p>
+        <p class="text-xl font-semibold tabular-nums text-sage-700 mt-0.5" id="stat-avg">—</p>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm col-span-2 sm:col-span-1">
+        <p class="text-xs text-sub">Change vs. start</p>
+        <p class="text-xl font-semibold tabular-nums mt-0.5" id="stat-change">—</p>
+      </div>
+    </div>
+
+    <!-- Chart Card -->
+    <div class="bg-surface rounded-2xl p-4 sm:p-5 border border-zinc-200/70 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h3 class="text-sm font-semibold">Daily Scale vs. 7-Day Rolling Average</h3>
+        <div class="flex items-center gap-3 text-xs text-sub">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-zinc-400/70"></span>Daily</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 rounded bg-sage-600"></span>7-day trend</span>
+        </div>
+      </div>
+
+      <div id="chart-empty" class="py-12 text-center bg-canvas rounded-xl border border-dashed border-zinc-200 px-4">
+        <i data-lucide="line-chart" class="w-6 h-6 text-zinc-400 mx-auto mb-2"></i>
+        <p class="text-sm font-medium text-zinc-700">No weigh-ins logged yet</p>
+        <p class="text-xs text-sub mt-1 max-w-sm mx-auto">Add your first check-in above. Once you have 2+ entries, your calm trend line will appear here automatically.</p>
+      </div>
+
+      <div id="chart-wrap" class="relative h-64 hidden">
+        <canvas id="weight-chart"></canvas>
+      </div>
+    </div>
+
+    <!-- Recent Entries Table -->
+    <div id="entries-card" class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3 hidden">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Logged Check-Ins</h3>
+        <button type="button" id="btn-clear-weights" class="text-xs font-medium text-sub hover:text-red-600 transition">Clear all</button>
+      </div>
+      <div class="divide-y divide-zinc-100 max-h-60 overflow-y-auto" id="entries-list"></div>
+    </div>
+
+    <!-- Maintenance Corridor Reference -->
+    <div class="bg-muted/70 rounded-2xl p-4 text-sm text-zinc-700 leading-relaxed space-y-1">
+      <p class="font-semibold text-zinc-800">Core break-the-cycle pillars</p>
+      <p class="text-xs text-sub">Aim for <strong>0.5–1% body weight/week</strong> during fat-loss blocks, take <strong>1–2 week maintenance breaks</strong> every 8–12 weeks, and keep a calm <strong>3–5 lb maintenance buffer</strong> once you reach your goal. Never miss twice.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer Note -->
+<footer class="max-w-3xl w-full mx-auto px-4 pb-6 pt-2">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-sub border-t border-zinc-200/70 pt-4">
+    <p>Progress saves automatically in your browser. Before major weight loss or training changes—especially postpartum or during the newborn season—consider checking in with a doctor or registered dietitian.</p>
+    <button type="button" id="btn-reset-progress" class="shrink-0 text-left sm:text-right hover:text-red-600 underline decoration-dotted transition">Reset check-offs</button>
+  </div>
+</footer>
+
+<!-- In-Page Confirmation Modal -->
+<div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="bg-surface rounded-2xl p-5 max-w-sm w-full shadow-xl border border-zinc-200 space-y-4">
+    <div>
+      <h3 id="modal-title" class="text-base font-semibold">Reset progress?</h3>
+      <p id="modal-body" class="text-sm text-sub mt-1">This will clear saved check-offs. Your decision cannot be undone.</p>
+    </div>
+    <div class="flex items-center justify-end gap-2">
+      <button type="button" id="modal-cancel" class="px-3.5 py-2 rounded-xl bg-muted text-sm font-medium text-zinc-700 hover:bg-zinc-200/70 transition">Cancel</button>
+      <button type="button" id="modal-confirm" class="px-3.5 py-2 rounded-xl bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+  <div class="bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg" id="toast-text">Saved</div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'steady_plan_state_v1';
+
+  const WEEK_META = {
+    1: { badge: 'Week 1 · Floor Building', title: 'Week 1 focus:', desc: 'Set up desk water, move trigger snacks out of reach, and notice your actual baseline daily steps.' },
+    2: { badge: 'Week 2 · Quick Fuel & Steps', title: 'Week 2 focus:', desc: 'Add 2–3 grab-and-go proteins for <5-min lunches and layer in +1,500–2,000 steps/day via desk or stroller walks.' },
+    3: { badge: 'Week 3 · Interruptible Strength', title: 'Week 3 focus:', desc: 'Start 2–3 short 20–30 min superset blocks at home. Use Survival Mode on rough nights—pausing still counts.' },
+    4: { badge: 'Week 4 · Lock the Floor', title: 'Week 4 focus:', desc: 'Keep kitchen defaults, walking, and short lifts steady. Start logging a weekly weight average before Phase 2.' }
+  };
+
+  const WORKOUTS = {
+    A: {
+      name: 'Full-Body A (Superset Blocks)',
+      duration: '20–30 min',
+      equipment: 'Bodyweight, bands, or dumbbells',
+      blocks: [
+        {
+          id: 'A1',
+          title: 'Block A — Lower + Push',
+          rounds: '2–3 rounds · Rest 60s between rounds',
+          moves: [
+            'Chair or goblet squat — 8–12 reps',
+            'Wall, incline, or knee push-up — 8–12 reps'
+          ]
+        },
+        {
+          id: 'A2',
+          title: 'Block B — Hinge + Pull',
+          rounds: '2–3 rounds · Rest 60s between rounds',
+          moves: [
+            'Glute bridge or Romanian deadlift — 10–12 reps',
+            'Band or dumbbell row — 10–12 reps/side'
+          ]
+        },
+        {
+          id: 'A3',
+          title: 'Block C — Core Finisher',
+          rounds: '2 rounds · Rest 45s',
+          moves: [
+            'Dead bug — 6–8 slow reps/side',
+            'Suitcase carry or march in place — 30–45 sec/side'
+          ]
+        }
+      ]
+    },
+    B: {
+      name: 'Full-Body B (Superset Blocks)',
+      duration: '20–30 min',
+      equipment: 'Bodyweight, bands, or dumbbells',
+      blocks: [
+        {
+          id: 'B1',
+          title: 'Block A — Single-Leg + Overhead',
+          rounds: '2–3 rounds · Rest 60s between rounds',
+          moves: [
+            'Assisted reverse lunge or step-back — 6–10 reps/side',
+            'Overhead press (band or light dumbbells) — 8–12 reps'
+          ]
+        },
+        {
+          id: 'B2',
+          title: 'Block B — Hip + Upper Back',
+          rounds: '2–3 rounds · Rest 60s between rounds',
+          moves: [
+            'Hip hinge / good morning — 10–12 reps',
+            'Band pull-apart or bent-over reverse fly — 12–15 reps'
+          ]
+        },
+        {
+          id: 'B3',
+          title: 'Block C — Posture & Breath',
+          rounds: '2 rounds · Rest 45s',
+          moves: [
+            'Side plank (knees or full) — 20–30 sec/side',
+            'Bird-dog hold — 6 slow reps/side'
+          ]
+        }
+      ]
+    },
+    R: {
+      name: 'Gentle Recovery & Desk Reset',
+      duration: '10–15 min',
+      equipment: 'No equipment needed',
+      blocks: [
+        {
+          id: 'R1',
+          title: 'Easy Walk or Stroller Loop',
+          rounds: '1 gentle session',
+          moves: [
+            '10–15 min casual pace outside or pacing during a call',
+            'No step target required on rough-sleep days'
+          ]
+        },
+        {
+          id: 'R2',
+          title: 'Desk Unwind Mobility',
+          rounds: '1–2 slow rounds',
+          moves: [
+            'Shoulder rolls + chest doorway stretch — 30 sec',
+            'Cat-cow + gentle hip flexor stretch — 30 sec/side'
+          ]
+        }
+      ]
+    }
+  };
+
+  function buildSchedule() {
+    const days = [];
+    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    for (let i = 1; i <= 28; i++) {
+      const week = Math.ceil(i / 7);
+      const dow = (i - 1) % 7;
+      let workoutKey = 'R';
+      let activityTitle = 'Gentle Walk & Desk Reset';
+      let activityDesc = '10–15 min fake commute or stroller walk at an easy pace.';
+      let stepGoal = 'Notice baseline';
+      let title = `Day ${i}`;
+      let subtitle = '';
+
+      if (week === 1) {
+        stepGoal = 'Track baseline';
+        const w1Titles = [
+          ['Observe & Hydrate', 'Put a full water bottle at your desk and note your normal meal times.'],
+          ['Clear Desk Friction', 'Move hyper-palatable snacks out of immediate sight (top shelf or bin).'],
+          ['Audio-Call Pacing', 'Pace around the room during one audio-only call today.'],
+          ['5-Min Meeting Breaks', 'Take two short stand-and-stretch breaks between meetings.'],
+          ['Kitchen Check-In', 'Jot down 2–3 easy <5-min proteins to pick up for next week.'],
+          ['Easy Stroller Walk', 'Enjoy a casual 10–15 min stroller walk with no pace goal.'],
+          ['Week 1 Reset', 'Rest up and prep water + fruit on the counter for Monday.']
+        ];
+        title = `Day ${i} — ${w1Titles[dow][0]}`;
+        subtitle = w1Titles[dow][1];
+        activityTitle = dow === 5 ? 'Casual Stroller Walk' : 'Baseline Movement & Mobility';
+        activityDesc = 'Keep movement gentle while observing how many steps you naturally hit.';
+      } else if (week === 2) {
+        stepGoal = '+1,500 steps/day';
+        const w2Titles = [
+          ['Quick Protein Launch', 'Use a <5-min high-protein lunch (e.g., Greek yogurt, eggs, chicken).'],
+          ['Fake Commute Walk', 'Take a 10-min walk before logging in or right after closing your laptop.'],
+          ['Balanced Plate Practice', 'Aim for ½ veggies/fruit and ¼ protein at two meals today.'],
+          ['Pacing + 5-Min Reset', 'Add walking during one audio call plus one desk stretch break.'],
+          ['80/20 Flex Meal', 'Include a favorite food guilt-free inside your normal meal structure.'],
+          ['Weekend Stroller Loop', 'Aim for a relaxed 15–20 min walk with the baby.'],
+          ['Quick Protein Prep', 'Wash fruit/veggies or boil eggs so Monday lunch takes zero effort.']
+        ];
+        title = `Day ${i} — ${w2Titles[dow][0]}`;
+        subtitle = w2Titles[dow][1];
+        activityTitle = 'Desk-Anchored Walking';
+        activityDesc = 'Add ~1,500 steps over your Week 1 baseline using short, natural breaks.';
+      } else if (week === 3) {
+        stepGoal = '+1,500–2,000 steps';
+        const isA = dow === 0 || dow === 4;
+        const isB = dow === 2;
+        if (isA) { workoutKey = 'A'; activityTitle = 'Full-Body A (20–30 min)'; activityDesc = 'Short superset blocks at home. Pause anytime if the baby wakes.'; }
+        else if (isB) { workoutKey = 'B'; activityTitle = 'Full-Body B (20–30 min)'; activityDesc = 'Short superset blocks at home. Even 1 finished block counts.'; }
+        else { workoutKey = 'R'; activityTitle = 'Active Recovery Walk'; activityDesc = 'Fake commute, audio-call pacing, or stroller walk.'; }
+
+        const w3Titles = [
+          ['First Strength Block', 'Try Session A—pause between blocks whenever you need.'],
+          ['Walk & Protein Anchor', 'Keep lunches fast and protein-first with a mid-day walk.'],
+          ['Strength Session B', 'Two or three quick rounds of Session B at your own pace.'],
+          ['Recovery & Hydration', 'Easy movement between meetings and steady desk water.'],
+          ['Optional 3rd Lift', 'Run Session A if energy is good, or swap for a gentle walk.'],
+          ['Family Stroller Walk', 'Low-impact outdoor movement to decompress.'],
+          ['Prep & Plan Ahead', 'Stock quick grab-and-go proteins for the week ahead.']
+        ];
+        title = `Day ${i} — ${w3Titles[dow][0]}`;
+        subtitle = w3Titles[dow][1];
+      } else {
+        stepGoal = '+2,000 steps/day';
+        const isA = dow === 0 || dow === 4;
+        const isB = dow === 2;
+        if (isA) { workoutKey = 'A'; activityTitle = 'Full-Body A (20–30 min)'; activityDesc = 'Controlled reps at home; add slight difficulty only if recovered.'; }
+        else if (isB) { workoutKey = 'B'; activityTitle = 'Full-Body B (20–30 min)'; activityDesc = 'Controlled reps at home; pause and resume freely.'; }
+        else { workoutKey = 'R'; activityTitle = 'NEAT & Recovery Walk'; activityDesc = 'Low-impact cardio/walking that leaves you feeling better.'; }
+
+        const w4Titles = [
+          ['Lock the Strength Habit', 'Complete Session A and keep your desk water bottle full.'],
+          ['Step & Protein Flow', 'Anchor protein at lunch plus a post-lunch walk.'],
+          ['Session B Check-In', 'Keep reps smooth and stop if exhausted after a rough night.'],
+          ['Log Weekly Weight Avg', 'Optionally enter a calm check-in in the Trend tab.'],
+          ['Finish Strong (Session A)', 'Keep the floor steady—consistency beats perfection.'],
+          ['Low-Impact Weekend Walk', 'Easy stroller walk, cycling, or gentle stretch.'],
+          ['Ready for Phase 2', 'Review your 4-week baseline; consider gentle portions next week.']
+        ];
+        title = `Day ${i} — ${w4Titles[dow][0]}`;
+        subtitle = w4Titles[dow][1];
+      }
+
+      const habits = [
+        { id: 'water', text: 'Full water bottle kept at desk & refilled' },
+        { id: 'move', text: week === 1 ? '10 min easy desk/stroller walk' : `Desk-anchored walk (${stepGoal})` },
+        { id: 'breaks', text: 'Two 5-min stand/stretch breaks between calls' }
+      ];
+      const nutrition = [
+        { id: 'protein', text: 'Protein anchor at 2+ meals (Greek yogurt, eggs, chicken, beans)' },
+        { id: 'plate', text: 'Balanced plate check (½ veggies/fruit, ¼ protein, ¼ carbs)' }
+      ];
+
+      days.push({ day: i, week, dayLabel: dayNames[dow], title, subtitle, stepGoal, workoutKey, activityTitle, activityDesc, habits, nutrition });
+    }
+    return days;
+  }
+
+  const SCHEDULE = buildSchedule();
+
+  const defaultState = {
+    activeTab: 'today',
+    selectedDay: 1,
+    activeWorkout: 'A',
+    unit: 'lb',
+    days: {}, // { "1": { survival: false, checks: { water: true, ... }, blocks: { A1: true }, workoutDone: false } }
+    weights: [] // [{ date: 'YYYY-MM-DD', value: 185.4 }]
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(defaultState);
+      const parsed = JSON.parse(raw);
+      return Object.assign(structuredClone(defaultState), parsed, {
+        days: parsed.days || {},
+        weights: Array.isArray(parsed.weights) ? parsed.weights : []
+      });
+    } catch (e) {
+      return structuredClone(defaultState);
+    }
+  }
+
+  let state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function getDayState(dayNum) {
+    const key = String(dayNum);
+    if (!state.days[key]) {
+      state.days[key] = { survival: false, checks: {}, blocks: {}, workoutDone: false };
+    }
+    return state.days[key];
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = msg;
+    el.classList.remove('opacity-0');
+    el.classList.add('opacity-100');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => {
+      el.classList.remove('opacity-100');
+      el.classList.add('opacity-0');
+    }, 1800);
+  }
+
+  let pendingConfirmAction = null;
+  function openConfirm(title, body, onConfirm) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').textContent = body;
+    pendingConfirmAction = onConfirm;
+    document.getElementById('confirm-modal').classList.remove('hidden');
+  }
+  document.getElementById('modal-cancel').addEventListener('click', () => {
+    document.getElementById('confirm-modal').classList.add('hidden');
+    pendingConfirmAction = null;
+  });
+  document.getElementById('modal-confirm').addEventListener('click', () => {
+    document.getElementById('confirm-modal').classList.add('hidden');
+    if (pendingConfirmAction) pendingConfirmAction();
+    pendingConfirmAction = null;
+  });
+
+  // ---- TABS ----
+  function switchTab(tab) {
+    state.activeTab = tab;
+    saveState();
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      const active = btn.dataset.tab === tab;
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      btn.classList.toggle('text-zinc-600', !active);
+    });
+    document.getElementById('view-today').classList.toggle('hidden', tab !== 'today');
+    document.getElementById('view-workout').classList.toggle('hidden', tab !== 'workout');
+    document.getElementById('view-weight').classList.toggle('hidden', tab !== 'weight');
+    if (tab === 'workout') renderWorkoutView();
+    if (tab === 'weight') renderWeightView();
+    lucide.createIcons();
+  }
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // ---- TODAY VIEW ----
+  function getDayCompletionCount(dayNum) {
+    const info = SCHEDULE[dayNum - 1];
+    const ds = getDayState(dayNum);
+    const total = info.habits.length + info.nutrition.length + (ds.survival ? 0 : 1);
+    let done = 0;
+    info.habits.forEach(h => { if (ds.checks[h.id]) done++; });
+    info.nutrition.forEach(n => { if (ds.checks[n.id]) done++; });
+    if (!ds.survival && ds.workoutDone) done++;
+    return { done, total };
+  }
+
+  function renderTodayView() {
+    const dayInfo = SCHEDULE[state.selectedDay - 1];
+    const ds = getDayState(state.selectedDay);
+    const weekMeta = WEEK_META[dayInfo.week];
+
+    // Week buttons
+    document.querySelectorAll('.week-btn').forEach(btn => {
+      const w = Number(btn.dataset.week);
+      const active = w === dayInfo.week;
+      btn.className = `week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition ${active ? 'bg-zinc-900 text-white' : 'bg-muted text-zinc-600 hover:text-zinc-900'}`;
+    });
+    document.getElementById('week-summary-pill').textContent = `Day ${dayInfo.day} / 28`;
+
+    // 7-day strip
+    const startDay = (dayInfo.week - 1) * 7 + 1;
+    const strip = document.getElementById('day-strip');
+    strip.innerHTML = '';
+    let activeDaysInWeek = 0;
+    for (let d = startDay; d < startDay + 7; d++) {
+      const di = SCHEDULE[d - 1];
+      const dState = getDayState(d);
+      const { done, total } = getDayCompletionCount(d);
+      if (done > 0 || dState.survival) activeDaysInWeek++;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-pill relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-zinc-200/80 bg-canvas text-zinc-800 transition hover:border-zinc-400';
+      btn.setAttribute('aria-pressed', d === state.selectedDay ? 'true' : 'false');
+      const dotColor = dState.survival ? 'bg-amberwarm-600' : (done >= total ? 'bg-sage-600' : (done > 0 ? 'bg-sage-600/45' : 'bg-transparent'));
+      btn.innerHTML = `
+        <span class="pill-sub text-[10px] font-medium text-sub uppercase">${di.dayLabel}</span>
+        <span class="text-sm font-semibold tabular-nums leading-tight">${d}</span>
+        <span class="w-1.5 h-1.5 rounded-full mt-1 ${dotColor}"></span>
+      `;
+      btn.addEventListener('click', () => {
+        state.selectedDay = d;
+        state.activeWorkout = SCHEDULE[d - 1].workoutKey;
+        saveState();
+        renderTodayView();
+      });
+      strip.appendChild(btn);
+    }
+
+    // Hero styling & Survival toggle
+    const hero = document.getElementById('day-hero');
+    const survivalBtn = document.getElementById('btn-survival');
+    const banner = document.getElementById('survival-banner');
+    if (ds.survival) {
+      hero.classList.add('border-amberwarm-600/40', 'bg-amberwarm-50/40');
+      hero.classList.remove('border-zinc-200/70', 'bg-surface');
+      survivalBtn.setAttribute('aria-pressed', 'true');
+      survivalBtn.className = 'shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-amberwarm-600 bg-amberwarm-600 text-white text-sm font-medium transition cursor-pointer shadow-sm';
+      document.getElementById('survival-label').textContent = 'Survival Mode On';
+      banner.classList.remove('hidden');
+    } else {
+      hero.classList.remove('border-amberwarm-600/40', 'bg-amberwarm-50/40');
+      hero.classList.add('border-zinc-200/70', 'bg-surface');
+      survivalBtn.setAttribute('aria-pressed', 'false');
+      survivalBtn.className = 'shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-canvas text-zinc-800 hover:bg-amberwarm-50 hover:border-amberwarm-600/40 text-sm font-medium transition cursor-pointer';
+      document.getElementById('survival-label').textContent = 'Rough-Sleep Mode';
+      banner.classList.add('hidden');
+    }
+
+    document.getElementById('day-phase-badge').textContent = weekMeta.badge;
+    document.getElementById('day-title').textContent = dayInfo.title;
+    document.getElementById('day-subtitle').textContent = ds.survival
+      ? 'Today is about recovery, steady blood sugar, and protecting your energy.'
+      : dayInfo.subtitle;
+
+    // Progress
+    const { done, total } = getDayCompletionCount(state.selectedDay);
+    document.getElementById('day-progress-badge').textContent = `${done} of ${total} done`;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const bar = document.getElementById('day-progress-bar');
+    bar.style.width = `${pct}%`;
+    bar.className = `h-full rounded-full transition-all duration-300 ${ds.survival ? 'bg-amberwarm-600' : 'bg-sage-600'}`;
+
+    // Badges
+    document.getElementById('step-goal-badge').textContent = ds.survival ? 'Gentle / rest' : dayInfo.stepGoal;
+    const nBadge = document.getElementById('nutrition-mode-badge');
+    if (ds.survival) {
+      nBadge.textContent = 'Maintenance';
+      nBadge.className = 'text-xs font-medium text-amberwarm-700 bg-amberwarm-50 px-2 py-0.5 rounded-full';
+    } else {
+      nBadge.textContent = '80/20 Flex';
+      nBadge.className = 'text-xs font-medium text-sage-700 bg-sage-50 px-2 py-0.5 rounded-full';
+    }
+
+    // Checklists
+    const renderCheckGroup = (elId, items) => {
+      const container = document.getElementById(elId);
+      container.innerHTML = '';
+      items.forEach(item => {
+        const checked = !!ds.checks[item.id];
+        const labelText = (ds.survival && item.id === 'move')
+          ? 'Gentle 5–10 min walk or full rest (no step quota)'
+          : (ds.survival && item.id === 'plate')
+            ? 'Eat at maintenance — no steep deficit today'
+            : item.text;
+        const row = document.createElement('label');
+        row.className = 'check-row flex items-start gap-3 py-2.5 cursor-pointer select-none';
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-teal-700 shrink-0 cursor-pointer">
+          <span class="text-sm leading-snug text-zinc-800">${labelText}</span>
+        `;
+        row.querySelector('input').addEventListener('change', (e) => {
+          ds.checks[item.id] = e.target.checked;
+          saveState();
+          renderTodayView();
+        });
+        container.appendChild(row);
+      });
+    };
+    renderCheckGroup('checklist-habits', dayInfo.habits);
+    renderCheckGroup('checklist-nutrition', dayInfo.nutrition);
+
+    // Activity card
+    const iconWrap = document.getElementById('today-activity-icon-wrap');
+    if (ds.survival) {
+      iconWrap.className = 'w-10 h-10 rounded-xl bg-amberwarm-50 text-amberwarm-700 flex items-center justify-center shrink-0';
+      iconWrap.innerHTML = '<i data-lucide="moon" class="w-5 h-5"></i>';
+      document.getElementById('today-activity-label').textContent = 'Survival Mode Swap';
+      document.getElementById('today-activity-title').textContent = 'Gentle Walk or Rest Day';
+      document.getElementById('today-activity-desc').textContent = 'Skip intense lifting today. Rest, stretch lightly, or take a slow stroller loop.';
+      document.getElementById('btn-open-workout').querySelector('span').textContent = 'Open Recovery';
+    } else {
+      iconWrap.className = 'w-10 h-10 rounded-xl bg-sage-50 text-sage-700 flex items-center justify-center shrink-0';
+      iconWrap.innerHTML = `<i data-lucide="${dayInfo.workoutKey === 'R' ? 'sun' : 'dumbbell'}" class="w-5 h-5"></i>`;
+      document.getElementById('today-activity-label').textContent = ds.workoutDone ? "Today's Movement · Completed" : "Today's Movement";
+      document.getElementById('today-activity-title').textContent = dayInfo.activityTitle;
+      document.getElementById('today-activity-desc').textContent = dayInfo.activityDesc;
+      document.getElementById('btn-open-workout').querySelector('span').textContent = dayInfo.workoutKey === 'R' ? 'View Mobility' : 'Open Workout';
+    }
+
+    document.getElementById('week-focus-title').textContent = weekMeta.title;
+    document.getElementById('week-focus-desc').textContent = weekMeta.desc;
+    document.getElementById('week-completion-stat').textContent = `${activeDaysInWeek} / 7 days logged`;
+    lucide.createIcons();
+  }
+
+  document.querySelectorAll('.week-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetWeek = Number(btn.dataset.week);
+      state.selectedDay = (targetWeek - 1) * 7 + 1;
+      state.activeWorkout = SCHEDULE[state.selectedDay - 1].workoutKey;
+      saveState();
+      renderTodayView();
+    });
+  });
+
+  document.getElementById('btn-prev-day').addEventListener('click', () => {
+    if (state.selectedDay > 1) {
+      state.selectedDay--;
+      state.activeWorkout = SCHEDULE[state.selectedDay - 1].workoutKey;
+      saveState();
+      renderTodayView();
+    }
+  });
+  document.getElementById('btn-next-day').addEventListener('click', () => {
+    if (state.selectedDay < 28) {
+      state.selectedDay++;
+      state.activeWorkout = SCHEDULE[state.selectedDay - 1].workoutKey;
+      saveState();
+      renderTodayView();
+    }
+  });
+  document.getElementById('btn-survival').addEventListener('click', () => {
+    const ds = getDayState(state.selectedDay);
+    ds.survival = !ds.survival;
+    saveState();
+    renderTodayView();
+    showToast(ds.survival ? 'Survival Mode turned on' : 'Survival Mode turned off');
+  });
+  document.getElementById('btn-open-workout').addEventListener('click', () => {
+    const ds = getDayState(state.selectedDay);
+    state.activeWorkout = ds.survival ? 'R' : SCHEDULE[state.selectedDay - 1].workoutKey;
+    switchTab('workout');
+  });
+
+  // ---- WORKOUT VIEW & TIMER ----
+  let timerSeconds = 60;
+  let timerPreset = 60;
+  let timerRunning = false;
+  let timerInterval = null;
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  function updateTimerUI() {
+    document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+    const txt = document.getElementById('timer-toggle-text');
+    const lbl = document.getElementById('timer-status-label');
+    if (timerRunning) {
+      txt.textContent = 'Pause';
+      lbl.textContent = 'Timer running — tap Pause anytime';
+    } else if (timerSeconds === 0) {
+      txt.textContent = 'Restart';
+      lbl.textContent = 'Time up — ready for your next block';
+    } else if (timerSeconds < timerPreset) {
+      txt.textContent = 'Resume';
+      lbl.textContent = 'Paused — resume when ready';
+    } else {
+      txt.textContent = 'Start';
+      lbl.textContent = 'Rest / block timer (ready)';
+    }
+    const toggleBtn = document.getElementById('btn-timer-toggle');
+    toggleBtn.innerHTML = `<i data-lucide="${timerRunning ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i><span id="timer-toggle-text">${txt.textContent}</span>`;
+    lucide.createIcons();
+  }
+  function stopTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+  }
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopTimer();
+      timerPreset = Number(btn.dataset.preset);
+      timerSeconds = timerPreset;
+      updateTimerUI();
+    });
+  });
+  document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+    if (timerRunning) {
+      stopTimer();
+      updateTimerUI();
+    } else {
+      if (timerSeconds <= 0) timerSeconds = timerPreset;
+      stopTimer();
+      timerRunning = true;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          if (timerSeconds === 0) {
+            stopTimer();
+            showToast('Rest complete — ready when you are');
+          }
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+  });
+  document.getElementById('btn-timer-reset').addEventListener('click', () => {
+    stopTimer();
+    timerSeconds = timerPreset;
+    updateTimerUI();
+  });
+
+  function renderWorkoutView() {
+    const key = state.activeWorkout || 'A';
+    const wo = WORKOUTS[key];
+    const ds = getDayState(state.selectedDay);
+
+    document.querySelectorAll('.wo-tab-btn').forEach(btn => {
+      const active = btn.dataset.workout === key;
+      btn.className = `wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition ${active ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`;
+    });
+
+    const container = document.getElementById('workout-blocks-container');
+    container.innerHTML = '';
+    wo.blocks.forEach(block => {
+      const done = !!ds.blocks[block.id];
+      const card = document.createElement('div');
+      card.className = `bg-surface rounded-2xl p-4 border transition ${done ? 'border-sage-600/40 bg-sage-50/30' : 'border-zinc-200/70'} shadow-sm`;
+      card.innerHTML = `
+        <label class="flex items-start justify-between gap-3 cursor-pointer">
+          <div class="flex items-start gap-3 min-w-0">
+            <input type="checkbox" ${done ? 'checked' : ''} class="mt-1 w-4 h-4 rounded accent-teal-700 shrink-0 cursor-pointer">
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold ${done ? 'line-through text-zinc-500' : 'text-zinc-900'}">${block.title}</h3>
+              <p class="text-xs text-sub mt-0.5">${block.rounds}</p>
+              <ul class="mt-2 space-y-1 text-sm ${done ? 'text-zinc-400' : 'text-zinc-700'}">
+                ${block.moves.map(m => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sage-600/60 shrink-0"></span><span>${m}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+          <span class="shrink-0 text-xs font-medium px-2 py-0.5 rounded-full ${done ? 'bg-sage-100 text-sage-700' : 'bg-muted text-sub'}">${done ? 'Done' : 'Block'}</span>
+        </label>
+      `;
+      card.querySelector('input').addEventListener('change', (e) => {
+        ds.blocks[block.id] = e.target.checked;
+        if (wo.blocks.every(b => ds.blocks[b.id])) ds.workoutDone = true;
+        saveState();
+        renderWorkoutView();
+        showToast(e.target.checked ? `${block.title} checked off` : 'Block unchecked');
+      });
+      container.appendChild(card);
+    });
+
+    document.getElementById('wo-sync-label').textContent = `Saving progress to Day ${state.selectedDay} (${wo.duration} · ${wo.equipment})`;
+    const completeBtn = document.getElementById('btn-complete-day-workout');
+    if (ds.workoutDone) {
+      completeBtn.textContent = "Workout Logged ✓";
+      completeBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700 transition';
+    } else {
+      completeBtn.textContent = "Mark Today's Workout Done";
+      completeBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition';
+    }
+    updateTimerUI();
+  }
+
+  document.querySelectorAll('.wo-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeWorkout = btn.dataset.workout;
+      saveState();
+      renderWorkoutView();
+    });
+  });
+
+  document.getElementById('btn-complete-day-workout').addEventListener('click', () => {
+    const ds = getDayState(state.selectedDay);
+    ds.workoutDone = !ds.workoutDone;
+    saveState();
+    renderWorkoutView();
+    showToast(ds.workoutDone ? `Day ${state.selectedDay} workout marked done` : 'Workout status updated');
+  });
+
+  // ---- WEIGHT TREND VIEW ----
+  let weightChart = null;
+  function todayISO() {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+  }
+  document.getElementById('w-date').value = todayISO();
+
+  function renderWeightView() {
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      const active = btn.dataset.unit === state.unit;
+      btn.className = `unit-btn px-2.5 py-1 rounded-lg text-xs font-medium transition ${active ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`;
+    });
+    document.getElementById('w-unit-label').textContent = state.unit;
+
+    const sorted = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+    const displayVal = (val) => `${Number(val).toFixed(1)} ${state.unit}`;
+
+    if (sorted.length === 0) {
+      document.getElementById('stat-latest').textContent = '—';
+      document.getElementById('stat-avg').textContent = '—';
+      document.getElementById('stat-change').textContent = '—';
+      document.getElementById('chart-empty').classList.remove('hidden');
+      document.getElementById('chart-wrap').classList.add('hidden');
+      document.getElementById('entries-card').classList.add('hidden');
+      return;
+    }
+
+    // 7-day rolling average by date window
+    const rolling = sorted.map((entry, idx) => {
+      const t = new Date(entry.date + 'T00:00:00').getTime();
+      const windowVals = sorted
+        .slice(0, idx + 1)
+        .filter(e => (t - new Date(e.date + 'T00:00:00').getTime()) <= 6 * 86400000)
+        .map(e => Number(e.value));
+      const avg = windowVals.reduce((s, v) => s + v, 0) / windowVals.length;
+      return { date: entry.date, value: Number(entry.value), avg: Number(avg.toFixed(2)) };
+    });
+
+    const latest = rolling[rolling.length - 1];
+    const start = rolling[0];
+    const diff = latest.avg - start.avg;
+    document.getElementById('stat-latest').textContent = displayVal(latest.value);
+    document.getElementById('stat-avg').textContent = displayVal(latest.avg);
+    document.getElementById('stat-change').textContent = rolling.length >= 2
+      ? `${diff > 0 ? '+' : ''}${diff.toFixed(1)} ${state.unit}`
+      : '—';
+
+    // Show chart when 2+ entries
+    if (rolling.length >= 2) {
+      document.getElementById('chart-empty').classList.add('hidden');
+      document.getElementById('chart-wrap').classList.remove('hidden');
+      const ctx = document.getElementById('weight-chart').getContext('2d');
+      if (weightChart) weightChart.destroy();
+      weightChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: rolling.map(r => r.date.slice(5)),
+          datasets: [
+            {
+              label: `Daily (${state.unit})`,
+              data: rolling.map(r => r.value),
+              borderColor: 'rgba(113,113,122,0.35)',
+              backgroundColor: 'rgba(113,113,122,0.75)',
+              pointRadius: 4,
+              pointHoverRadius: 5,
+              borderWidth: 1,
+              borderDash: [4, 4],
+              tension: 0.1
+            },
+            {
+              label: `7-Day Trend (${state.unit})`,
+              data: rolling.map(r => r.avg),
+              borderColor: '#0f766e',
+              backgroundColor: 'rgba(15,118,110,0.08)',
+              pointRadius: 3,
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 11 } } },
+            y: { grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { color: '#64748b', font: { size: 11 } } }
+          }
+        }
+      });
+    } else {
+      document.getElementById('chart-empty').classList.remove('hidden');
+      document.getElementById('chart-wrap').classList.add('hidden');
+    }
+
+    // Entries list (newest first)
+    const entriesCard = document.getElementById('entries-card');
+    entriesCard.classList.remove('hidden');
+    const list = document.getElementById('entries-list');
+    list.innerHTML = '';
+    [...sorted].reverse().forEach(entry => {
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between py-2 text-sm';
+      row.innerHTML = `
+        <div class="flex items-center gap-3 tabular-nums">
+          <span class="text-sub text-xs w-20">${entry.date}</span>
+          <span class="font-medium">${displayVal(entry.value)}</span>
+        </div>
+        <button type="button" class="text-xs text-sub hover:text-red-600 transition px-2 py-1 rounded-lg hover:bg-red-50">Remove</button>
+      `;
+      row.querySelector('button').addEventListener('click', () => {
+        state.weights = state.weights.filter(w => w.date !== entry.date);
+        saveState();
+        renderWeightView();
+        showToast('Entry removed');
+      });
+      list.appendChild(row);
+    });
+  }
+
+  document.querySelectorAll('.unit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const newUnit = btn.dataset.unit;
+      if (newUnit === state.unit) return;
+      const factor = newUnit === 'kg' ? 0.45359237 : 2.20462262;
+      state.weights = state.weights.map(w => ({ date: w.date, value: Number((w.value * factor).toFixed(1)) }));
+      state.unit = newUnit;
+      saveState();
+      renderWeightView();
+    });
+  });
+
+  document.getElementById('weight-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const dateVal = document.getElementById('w-date').value;
+    const rawVal = parseFloat(document.getElementById('w-value').value);
+    const err = document.getElementById('weight-form-error');
+    if (!dateVal || Number.isNaN(rawVal) || rawVal <= 0) {
+      err.textContent = 'Please enter a valid date and positive weight.';
+      err.classList.remove('hidden');
+      return;
+    }
+    err.classList.add('hidden');
+    const existingIdx = state.weights.findIndex(w => w.date === dateVal);
+    if (existingIdx >= 0) {
+      state.weights[existingIdx].value = rawVal;
+    } else {
+      state.weights.push({ date: dateVal, value: rawVal });
+    }
+    document.getElementById('w-value').value = '';
+    saveState();
+    renderWeightView();
+    showToast('Weight check-in saved');
+  });
+
+  document.getElementById('btn-clear-weights').addEventListener('click', () => {
+    openConfirm('Clear all weigh-ins?', 'This removes every logged weight entry from this browser.', () => {
+      state.weights = [];
+      saveState();
+      renderWeightView();
+      showToast('Weight entries cleared');
+    });
+  });
+
+  document.getElementById('btn-reset-progress').addEventListener('click', () => {
+    openConfirm('Reset daily check-offs?', 'This clears your 28-day habit checks, workout blocks, and Survival Mode toggles. Weight check-ins will stay intact.', () => {
+      state.days = {};
+      saveState();
+      renderTodayView();
+      if (state.activeTab === 'workout') renderWorkoutView();
+      showToast('Daily progress reset');
+    });
+  });
+
+  // Graceful Service Worker registration (skipped in sandboxed iframes & file://)
+  function registerPWA() {
+    try {
+      const isSecureHost = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      const isTopWindow = window.self === window.top;
+      if ('serviceWorker' in navigator && isSecureHost && isTopWindow) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    } catch (e) {}
+  }
+
+  // Init
+  renderTodayView();
+  switchTab(state.activeTab || 'today');
+  registerPWA();
+})();
+</script>
+</body>
+</html>
