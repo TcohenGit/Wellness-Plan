@@ -580,36 +580,41 @@ tailwind.config = {
 
   const SCHEDULE = buildSchedule();
 
-  function todayISO() {
-    const d = new Date();
-    const off = d.getTimezoneOffset();
-    return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+  // Pure local-time date helpers (noon anchor prevents DST/UTC off-by-one shifts)
+  function parseLocalYMD(iso) {
+    const [y, m, d] = String(iso).split('-').map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0, 0);
   }
-  function parseISODate(iso) {
-    const [y, m, d] = iso.split('-').map(Number);
-    return new Date(y, m - 1, d);
-  }
-  function formatISODate(dt) {
+  function toLocalYMD(dt) {
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
   }
+  function todayISO() {
+    return toLocalYMD(new Date());
+  }
+  function parseISODate(iso) {
+    return parseLocalYMD(iso);
+  }
+  function formatISODate(dt) {
+    return toLocalYMD(dt);
+  }
   function addDaysISO(iso, delta) {
-    const dt = parseISODate(iso);
+    const dt = parseLocalYMD(iso);
     dt.setDate(dt.getDate() + delta);
-    return formatISODate(dt);
+    return toLocalYMD(dt);
   }
   function diffDaysISO(isoA, isoB) {
-    const a = parseISODate(isoA);
-    const b = parseISODate(isoB);
-    return Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000);
+    const [ay, am, ad] = String(isoA).split('-').map(Number);
+    const [by, bm, bd] = String(isoB).split('-').map(Number);
+    return Math.round((Date.UTC(ay, am - 1, ad) - Date.UTC(by, bm - 1, bd)) / 86400000);
   }
   function formatReadableDate(iso) {
-    return parseISODate(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    return parseLocalYMD(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   }
   function getMondayISO(iso) {
-    const dt = parseISODate(iso);
-    const dow = dt.getDay();
+    const dt = parseLocalYMD(iso);
+    const dow = dt.getDay(); // 0=Sun..6=Sat
     dt.setDate(dt.getDate() + (dow === 0 ? -6 : 1 - dow));
-    return formatISODate(dt);
+    return toLocalYMD(dt);
   }
 
   const defaultState = {
@@ -728,7 +733,11 @@ tailwind.config = {
       const info = SCHEDULE[offset];
       const wm = WEEK_META[info.week];
       return {
-        ...info, iso, phase: 'ramp', planDay: offset + 1,
+        ...info,
+        iso,
+        phase: 'ramp',
+        planDay: offset + 1,
+        dayLabel: dayNames[dowMon], // always use true calendar weekday, never SCHEDULE[offset].dayLabel
         badge: `${wm.badge} · Day ${offset + 1}/28`,
         title: `${formatReadableDate(iso)} — ${info.title.replace(/^Day \d+ — /, '')}`,
         weekTitle: wm.title, weekDesc: wm.desc
@@ -896,7 +905,7 @@ tailwind.config = {
     if (state.monthViewExpanded) {
       const year = calAnchor.getFullYear();
       const month = calAnchor.getMonth();
-      const firstOfMonth = new Date(year, month, 1);
+      const firstOfMonth = new Date(year, month, 1, 12, 0, 0, 0);
       const startDow = firstOfMonth.getDay() === 0 ? 6 : firstOfMonth.getDay() - 1;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const grid = document.getElementById('month-grid');
@@ -908,7 +917,7 @@ tailwind.config = {
         grid.appendChild(empty);
       }
       for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
-        const iso = formatISODate(new Date(year, month, dayNum));
+        const iso = toLocalYMD(new Date(year, month, dayNum, 12, 0, 0, 0));
         const pInfo = getPlanInfoForDate(iso);
         const ds = state.daysByDate[iso] || { survival: false, checks: {}, workoutDone: false };
         const { done, total } = getDateCompletionCount(iso);
@@ -1047,7 +1056,7 @@ tailwind.config = {
     if (state.monthViewExpanded) {
       const dt = parseISODate(state.calMonthISO);
       dt.setMonth(dt.getMonth() - 1);
-      state.calMonthISO = formatISODate(new Date(dt.getFullYear(), dt.getMonth(), 1));
+      state.calMonthISO = toLocalYMD(new Date(dt.getFullYear(), dt.getMonth(), 1, 12, 0, 0, 0));
     } else {
       state.selectedDate = addDaysISO(state.selectedDate, -7);
       state.calMonthISO = state.selectedDate.slice(0, 7) + '-01';
@@ -1060,7 +1069,7 @@ tailwind.config = {
     if (state.monthViewExpanded) {
       const dt = parseISODate(state.calMonthISO);
       dt.setMonth(dt.getMonth() + 1);
-      state.calMonthISO = formatISODate(new Date(dt.getFullYear(), dt.getMonth(), 1));
+      state.calMonthISO = toLocalYMD(new Date(dt.getFullYear(), dt.getMonth(), 1, 12, 0, 0, 0));
     } else {
       state.selectedDate = addDaysISO(state.selectedDate, 7);
       state.calMonthISO = state.selectedDate.slice(0, 7) + '-01';
@@ -1246,8 +1255,7 @@ tailwind.config = {
     }
 
     const rolling = sorted.map((entry, idx) => {
-      const t = new Date(entry.date + 'T00:00:00').getTime();
-      const vals = sorted.slice(0, idx + 1).filter(e => (t - new Date(e.date + 'T00:00:00').getTime()) <= 6 * 86400000).map(e => Number(e.value));
+      const vals = sorted.slice(0, idx + 1).filter(e => diffDaysISO(entry.date, e.date) <= 6).map(e => Number(e.value));
       return { date: entry.date, value: Number(entry.value), avg: Number((vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(2)) };
     });
 
