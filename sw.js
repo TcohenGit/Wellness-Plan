@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pulseplan-v5';
+const CACHE_NAME = 'pulseplan-v6';
 const APP_ASSETS = [
   './',
   './index.html',

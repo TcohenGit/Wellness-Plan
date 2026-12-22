@@ -87,6 +87,56 @@ tailwind.config = {
   input[type="checkbox"] {
     accent-color: #ff5c00;
   }
+
+  /* ---- Offline Exercise Demo Animations (Orange on Dark Navy) ---- */
+  .ex-svg { width: 100%; height: 100%; display: block; }
+  .ex-svg .fig-stroke { stroke: #ff5c00; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .ex-svg .fig-thin { stroke: #ff8c47; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .ex-svg .fig-fill { fill: #ff5c00; }
+  .ex-svg .fig-prop { stroke: #475569; stroke-width: 3; stroke-linecap: round; fill: none; }
+  .ex-svg .fig-ground { stroke: #24355f; stroke-width: 2.5; stroke-linecap: round; }
+
+  @keyframes ex-bob-down { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(14px); } }
+  @keyframes ex-pushup { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(10px) rotate(6deg); } }
+  @keyframes ex-bridge { 0%, 100% { transform: translateY(6px); } 50% { transform: translateY(-9px); } }
+  @keyframes ex-row { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(-2px, -11px); } }
+  @keyframes ex-ohp { 0%, 100% { transform: translateY(12px); } 50% { transform: translateY(-10px); } }
+  @keyframes ex-hinge { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(34deg); } }
+  @keyframes ex-lunge { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(12px); } }
+  @keyframes ex-pullapart { 0%, 100% { transform: scaleX(0.55); } 50% { transform: scaleX(1.15); } }
+  @keyframes ex-plank-breath { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+  @keyframes ex-deadbug-a { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-28deg); } }
+  @keyframes ex-deadbug-b { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(28deg); } }
+  @keyframes ex-march-l { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+  @keyframes ex-march-r { 0%, 100% { transform: translateY(-10px); } 50% { transform: translateY(0px); } }
+  @keyframes ex-walk-l { 0%, 100% { transform: rotate(16deg); } 50% { transform: rotate(-16deg); } }
+  @keyframes ex-walk-r { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+  @keyframes ex-stretch-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @keyframes ex-catcow { 0%, 100% { d: path("M20 42 Q34 26 48 42"); } 50% { d: path("M20 42 Q34 50 48 42"); } }
+  @keyframes ex-rest-wave { 0%, 100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.08); opacity: 1; } }
+
+  .anim-bob { animation: ex-bob-down 1.8s ease-in-out infinite; }
+  .anim-pushup { transform-origin: 48px 46px; animation: ex-pushup 1.9s ease-in-out infinite; }
+  .anim-bridge { animation: ex-bridge 2s ease-in-out infinite; }
+  .anim-row { animation: ex-row 1.6s ease-in-out infinite; }
+  .anim-ohp { animation: ex-ohp 1.8s ease-in-out infinite; }
+  .anim-hinge { transform-origin: 34px 38px; animation: ex-hinge 2.1s ease-in-out infinite; }
+  .anim-lunge { animation: ex-lunge 1.9s ease-in-out infinite; }
+  .anim-pullapart { transform-origin: 32px 26px; animation: ex-pullapart 1.7s ease-in-out infinite; }
+  .anim-plank { animation: ex-plank-breath 2.2s ease-in-out infinite; }
+  .anim-db-a { transform-origin: 28px 38px; animation: ex-deadbug-a 2.1s ease-in-out infinite; }
+  .anim-db-b { transform-origin: 36px 38px; animation: ex-deadbug-b 2.1s ease-in-out infinite; }
+  .anim-march-l { animation: ex-march-l 1.2s ease-in-out infinite; }
+  .anim-march-r { animation: ex-march-r 1.2s ease-in-out infinite; }
+  .anim-walk-l { transform-origin: 32px 34px; animation: ex-walk-l 1.2s ease-in-out infinite; }
+  .anim-walk-r { transform-origin: 32px 34px; animation: ex-walk-r 1.2s ease-in-out infinite; }
+  .anim-stretch { transform-origin: 32px 32px; animation: ex-stretch-pulse 2.2s ease-in-out infinite; }
+  .anim-catcow { animation: ex-catcow 2.4s ease-in-out infinite; }
+  .anim-rest { transform-origin: 32px 32px; animation: ex-rest-wave 2.6s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ex-svg * { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-navy-900 text-slate-50">
@@ -441,6 +491,31 @@ tailwind.config = {
   </div>
 </div>
 
+<!-- Exercise Demo & Form Cues Bottom Sheet / Modal -->
+<div id="exercise-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="ex-modal-title">
+  <div class="bg-navy-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-navy-line shadow-2xl space-y-4">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <span id="ex-modal-tag" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pulse-50 text-pulse-400 border border-pulse-600/25">Exercise Demo</span>
+        <h3 id="ex-modal-title" class="text-lg font-semibold text-white mt-1.5 leading-snug">Exercise</h3>
+        <p id="ex-modal-reps" class="text-xs font-medium text-slate-400 mt-0.5">8–12 reps</p>
+      </div>
+      <button type="button" id="ex-modal-close-x" class="w-11 h-11 rounded-2xl bg-navy-700 hover:bg-navy-600 text-slate-200 flex items-center justify-center shrink-0 transition" aria-label="Close exercise demo">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="w-40 h-40 mx-auto rounded-3xl bg-navy-900 border border-navy-line p-2 flex items-center justify-center" id="ex-modal-svg"></div>
+
+    <div class="bg-navy-900/60 border border-navy-line/70 rounded-2xl p-4 space-y-2">
+      <p class="text-xs font-semibold text-pulse-400 uppercase tracking-wider">Quick Form Cues</p>
+      <ul id="ex-modal-cues" class="space-y-1.5 text-sm text-slate-200 leading-relaxed"></ul>
+    </div>
+
+    <button type="button" id="ex-modal-close-btn" class="w-full min-h-[48px] rounded-2xl bg-pulse-600 hover:bg-pulse-500 text-white text-sm font-semibold transition">Got It — Close</button>
+  </div>
+</div>
+
 <!-- Toast -->
 <div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
   <div class="bg-navy-700 border border-pulse-600/40 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl" id="toast-text">Saved</div>
@@ -457,15 +532,228 @@ tailwind.config = {
     4: { badge: 'Week 4 · Lock the Floor', title: 'Week 4 focus:', desc: 'Keep kitchen defaults, walking, and short lifts steady. Start logging a weekly weight average before Phase 2.' }
   };
 
+  const EXERCISE_DEMOS = {
+    squat: {
+      name: 'Chair or Goblet Squat',
+      cues: ['Keep feet about shoulder-width with toes slightly out.', 'Sit hips back and down with a tall chest—tap the chair or go to comfortable depth.', 'Drive through your full foot to stand back up smoothly.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="10" y1="54" x2="54" y2="54"/>
+        <polyline class="fig-prop" points="14,38 22,38 22,54"/>
+        <g class="anim-bob">
+          <circle class="fig-fill" cx="34" cy="14" r="5"/>
+          <line class="fig-stroke" x1="34" y1="20" x2="32" y2="33"/>
+          <line class="fig-thin" x1="34" y1="23" x2="43" y2="27"/>
+          <polyline class="fig-stroke" points="32,33 41,38 36,50"/>
+        </g>
+      </svg>`
+    },
+    pushup: {
+      name: 'Wall, Incline, or Knee Push-Up',
+      cues: ['Hands just wider than shoulders on a wall, counter, or floor.', 'Keep your body in one straight line from head to hips or heels.', 'Lower with elbows at ~45°, then press smoothly back to the start.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="8" y1="50" x2="56" y2="50"/>
+        <g class="anim-pushup">
+          <circle class="fig-fill" cx="18" cy="28" r="4.5"/>
+          <line class="fig-stroke" x1="21" y1="31" x2="48" y2="46"/>
+          <polyline class="fig-thin" points="25,33 21,49"/>
+        </g>
+      </svg>`
+    },
+    hinge_bridge: {
+      name: 'Glute Bridge or RDL',
+      cues: ['Lie on your back with knees bent and feet flat, hip-width apart.', 'Press through your heels to lift hips until shoulders, hips, and knees align.', 'Squeeze glutes softly at the top and lower with control.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="8" y1="50" x2="56" y2="50"/>
+        <circle class="fig-fill" cx="15" cy="43" r="4"/>
+        <g class="anim-bridge">
+          <polyline class="fig-stroke" points="19,45 34,34 45,45"/>
+        </g>
+        <line class="fig-stroke" x1="45" y1="45" x2="48" y2="49"/>
+      </svg>`
+    },
+    row: {
+      name: 'Band or Dumbbell Row',
+      cues: ['Hinge slightly at the hips with a neutral, flat back.', 'Pull your elbow back toward your hip, squeezing your shoulder blade.', 'Lower the weight or band slowly without shrugging your neck.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="10" y1="54" x2="54" y2="54"/>
+        <circle class="fig-fill" cx="40" cy="18" r="4.5"/>
+        <polyline class="fig-stroke" points="37,22 25,34 22,52"/>
+        <g class="anim-row">
+          <polyline class="fig-thin" points="34,25 32,38 35,44"/>
+          <circle class="fig-fill" cx="35" cy="45" r="2.8"/>
+        </g>
+      </svg>`
+    },
+    deadbug: {
+      name: 'Dead Bug',
+      cues: ['Keep your lower back gently pressed flat against the floor.', 'Slowly extend opposite arm and leg out while exhaling.', 'Stop before your lower back arches, then return and switch sides.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="8" y1="48" x2="56" y2="48"/>
+        <circle class="fig-fill" cx="16" cy="40" r="4"/>
+        <line class="fig-stroke" x1="20" y1="42" x2="40" y2="42"/>
+        <g class="anim-db-a"><line class="fig-thin" x1="24" y1="41" x2="22" y2="23"/></g>
+        <g class="anim-db-b"><polyline class="fig-stroke" points="40,42 44,28 52,28"/></g>
+      </svg>`
+    },
+    carry: {
+      name: 'Suitcase Carry or March',
+      cues: ['Hold a dumbbell or grocery bag firmly on one side.', 'Stand tall—don\'t lean away from or toward the weight.', 'March slowly in place or walk cleanly with quiet, braced steps.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="12" y1="55" x2="52" y2="55"/>
+        <circle class="fig-fill" cx="32" cy="13" r="4.5"/>
+        <line class="fig-stroke" x1="32" y1="18" x2="32" y2="34"/>
+        <line class="fig-thin" x1="32" y1="22" x2="42" y2="35"/>
+        <rect class="fig-fill" x="39" y="35" width="7" height="7" rx="1.5"/>
+        <g class="anim-march-l"><line class="fig-stroke" x1="30" y1="34" x2="26" y2="52"/></g>
+        <g class="anim-march-r"><line class="fig-stroke" x1="34" y1="34" x2="38" y2="52"/></g>
+      </svg>`
+    },
+    lunge: {
+      name: 'Assisted Reverse Lunge',
+      cues: ['Hold a chair or doorframe lightly for balance if helpful.', 'Step one foot back and gently lower the back knee toward the floor.', 'Push through your front foot to return smoothly to standing.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="10" y1="54" x2="54" y2="54"/>
+        <g class="anim-lunge">
+          <circle class="fig-fill" cx="30" cy="14" r="4.5"/>
+          <line class="fig-stroke" x1="30" y1="19" x2="30" y2="33"/>
+          <polyline class="fig-stroke" points="30,33 41,38 39,51"/>
+          <polyline class="fig-stroke" points="30,33 21,43 16,51"/>
+        </g>
+      </svg>`
+    },
+    ohp: {
+      name: 'Overhead Press',
+      cues: ['Start weights or band handles just outside your shoulders.', 'Brace your core softly so your lower back stays neutral.', 'Press straight up overhead, then lower with control to shoulders.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="12" y1="55" x2="52" y2="55"/>
+        <circle class="fig-fill" cx="32" cy="18" r="4.5"/>
+        <line class="fig-stroke" x1="32" y1="23" x2="32" y2="38"/>
+        <line class="fig-stroke" x1="32" y1="38" x2="26" y2="53"/>
+        <line class="fig-stroke" x1="32" y1="38" x2="38" y2="53"/>
+        <g class="anim-ohp">
+          <line class="fig-thin" x1="20" y1="24" x2="44" y2="24"/>
+          <circle class="fig-fill" cx="19" cy="24" r="3"/>
+          <circle class="fig-fill" cx="45" cy="24" r="3"/>
+        </g>
+      </svg>`
+    },
+    goodmorning: {
+      name: 'Hip Hinge / Good Morning',
+      cues: ['Keep a slight soft bend in your knees and a tall, flat spine.', 'Push your hips straight back as your torso bows forward.', 'Feel a light hamstring stretch, then drive hips forward to stand.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="10" y1="54" x2="54" y2="54"/>
+        <line class="fig-stroke" x1="34" y1="38" x2="30" y2="53"/>
+        <g class="anim-hinge">
+          <line class="fig-stroke" x1="34" y1="38" x2="34" y2="20"/>
+          <circle class="fig-fill" cx="34" cy="14" r="4.5"/>
+          <line class="fig-thin" x1="34" y1="23" x2="42" y2="26"/>
+        </g>
+      </svg>`
+    },
+    pullapart: {
+      name: 'Band Pull-Apart / Reverse Fly',
+      cues: ['Hold a light band at chest height with straight, soft-elbow arms.', 'Pull hands outward by squeezing shoulder blades together.', 'Control the return smoothly—avoid shrugging up toward your ears.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="12" y1="55" x2="52" y2="55"/>
+        <circle class="fig-fill" cx="32" cy="15" r="4.5"/>
+        <line class="fig-stroke" x1="32" y1="20" x2="32" y2="39"/>
+        <line class="fig-stroke" x1="32" y1="39" x2="26" y2="53"/>
+        <line class="fig-stroke" x1="32" y1="39" x2="38" y2="53"/>
+        <g class="anim-pullapart">
+          <line class="fig-thin" x1="14" y1="26" x2="50" y2="26"/>
+          <circle class="fig-fill" cx="14" cy="26" r="2.8"/>
+          <circle class="fig-fill" cx="50" cy="26" r="2.8"/>
+        </g>
+      </svg>`
+    },
+    sideplank: {
+      name: 'Side Plank',
+      cues: ['Stack your elbow directly beneath your shoulder for joint comfort.', 'Lift hips off the floor (knees bent or legs straight) to form a steady line.', 'Breathe calmly through your nose—reset early if form dips.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="8" y1="49" x2="56" y2="49"/>
+        <g class="anim-plank">
+          <circle class="fig-fill" cx="15" cy="29" r="4"/>
+          <line class="fig-stroke" x1="18" y1="31" x2="50" y2="46"/>
+          <polyline class="fig-thin" points="21,33 21,47 26,47"/>
+        </g>
+      </svg>`
+    },
+    birddog: {
+      name: 'Bird-Dog Hold',
+      cues: ['Start on hands and knees with a flat, steady back.', 'Reach opposite arm forward and leg straight back without twisting hips.', 'Pause briefly, breathe, then return slowly and switch sides.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="8" y1="50" x2="56" y2="50"/>
+        <circle class="fig-fill" cx="22" cy="30" r="4"/>
+        <line class="fig-stroke" x1="25" y1="33" x2="40" y2="33"/>
+        <line class="fig-thin" x1="26" y1="34" x2="26" y2="48"/>
+        <line class="fig-thin" x1="39" y1="34" x2="39" y2="48"/>
+        <g class="anim-db-a"><line class="fig-stroke" x1="24" y1="31" x2="11" y2="27"/></g>
+        <g class="anim-db-b"><line class="fig-stroke" x1="40" y1="33" x2="54" y2="29"/></g>
+      </svg>`
+    },
+    walk: {
+      name: 'Easy Walk or Stroller Loop',
+      cues: ['Keep an easy, conversational pace—no rushing or step anxiety.', 'Loosen your shoulders and swing arms naturally (or push stroller tall).', 'Even 5–10 minutes clears your head and gently raises daily NEAT.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="10" y1="54" x2="54" y2="54"/>
+        <circle class="fig-fill" cx="32" cy="14" r="4.5"/>
+        <line class="fig-stroke" x1="32" y1="19" x2="32" y2="34"/>
+        <g class="anim-walk-l"><line class="fig-stroke" x1="32" y1="34" x2="24" y2="52"/></g>
+        <g class="anim-walk-r"><line class="fig-stroke" x1="32" y1="34" x2="40" y2="52"/></g>
+      </svg>`
+    },
+    nostep: {
+      name: 'Rest & Recovery Breathing',
+      cues: ['On broken-sleep days, true recovery protects consistency better than pushing.', 'Take 5 slow breaths: 4 seconds in, 6 seconds gently out.', 'Keep eating at maintenance with steady protein and water.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="anim-rest" cx="32" cy="32" r="18" fill="rgba(255,92,0,0.16)" stroke="#ff5c00" stroke-width="3"/>
+        <circle class="fig-fill anim-rest" cx="32" cy="32" r="6"/>
+      </svg>`
+    },
+    stretch_upper: {
+      name: 'Shoulder Rolls & Chest Stretch',
+      cues: ['Roll both shoulders slowly up, back, and down 6–8 times.', 'Place forearms softly in a doorway and lean forward gently.', 'Hold without bouncing to undo WFH desk rounding.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="fig-fill" cx="32" cy="18" r="4.5"/>
+        <line class="fig-stroke" x1="32" y1="23" x2="32" y2="48"/>
+        <g class="anim-stretch">
+          <path class="fig-thin" d="M16 32 Q32 20 48 32"/>
+          <circle class="fig-fill" cx="16" cy="32" r="2.8"/>
+          <circle class="fig-fill" cx="48" cy="32" r="2.8"/>
+        </g>
+      </svg>`
+    },
+    catcow: {
+      name: 'Cat-Cow & Hip Stretch',
+      cues: ['On hands and knees, inhale to gently drop the belly and lift your chest.', 'Exhale to round your upper back softly toward the ceiling.', 'Move slowly with your breath for 30 seconds, no strain.'],
+      svg: `<svg class="ex-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line class="fig-ground" x1="8" y1="50" x2="56" y2="50"/>
+        <circle class="fig-fill" cx="16" cy="37" r="3.8"/>
+        <line class="fig-thin" x1="20" y1="42" x2="20" y2="49"/>
+        <line class="fig-thin" x1="48" y1="42" x2="48" y2="49"/>
+        <path class="fig-stroke anim-catcow" d="M20 42 Q34 26 48 42"/>
+      </svg>`
+    }
+  };
+
   const WORKOUTS = {
     A: {
       name: 'Full-Body A (Superset Blocks)',
       duration: '20–30 min',
       equipment: 'Bodyweight, bands, or dumbbells',
       blocks: [
-        { id: 'A1', title: 'Block A — Lower + Push', rounds: '2–3 rounds · Rest 60s between rounds', moves: ['Chair or goblet squat — 8–12 reps', 'Wall, incline, or knee push-up — 8–12 reps'] },
-        { id: 'A2', title: 'Block B — Hinge + Pull', rounds: '2–3 rounds · Rest 60s between rounds', moves: ['Glute bridge or Romanian deadlift — 10–12 reps', 'Band or dumbbell row — 10–12 reps/side'] },
-        { id: 'A3', title: 'Block C — Core Finisher', rounds: '2 rounds · Rest 45s', moves: ['Dead bug — 6–8 slow reps/side', 'Suitcase carry or march in place — 30–45 sec/side'] }
+        { id: 'A1', title: 'Block A — Lower + Push', rounds: '2–3 rounds · Rest 60s between rounds', moves: [
+          { key: 'squat', label: 'Chair or goblet squat', reps: '8–12 reps' },
+          { key: 'pushup', label: 'Wall, incline, or knee push-up', reps: '8–12 reps' }
+        ] },
+        { id: 'A2', title: 'Block B — Hinge + Pull', rounds: '2–3 rounds · Rest 60s between rounds', moves: [
+          { key: 'hinge_bridge', label: 'Glute bridge or Romanian deadlift', reps: '10–12 reps' },
+          { key: 'row', label: 'Band or dumbbell row', reps: '10–12 reps/side' }
+        ] },
+        { id: 'A3', title: 'Block C — Core Finisher', rounds: '2 rounds · Rest 45s', moves: [
+          { key: 'deadbug', label: 'Dead bug', reps: '6–8 slow reps/side' },
+          { key: 'carry', label: 'Suitcase carry or march in place', reps: '30–45 sec/side' }
+        ] }
       ]
     },
     B: {
@@ -473,9 +761,18 @@ tailwind.config = {
       duration: '20–30 min',
       equipment: 'Bodyweight, bands, or dumbbells',
       blocks: [
-        { id: 'B1', title: 'Block A — Single-Leg + Overhead', rounds: '2–3 rounds · Rest 60s between rounds', moves: ['Assisted reverse lunge or step-back — 6–10 reps/side', 'Overhead press (band or light dumbbells) — 8–12 reps'] },
-        { id: 'B2', title: 'Block B — Hip + Upper Back', rounds: '2–3 rounds · Rest 60s between rounds', moves: ['Hip hinge / good morning — 10–12 reps', 'Band pull-apart or bent-over reverse fly — 12–15 reps'] },
-        { id: 'B3', title: 'Block C — Posture & Breath', rounds: '2 rounds · Rest 45s', moves: ['Side plank (knees or full) — 20–30 sec/side', 'Bird-dog hold — 6 slow reps/side'] }
+        { id: 'B1', title: 'Block A — Single-Leg + Overhead', rounds: '2–3 rounds · Rest 60s between rounds', moves: [
+          { key: 'lunge', label: 'Assisted reverse lunge or step-back', reps: '6–10 reps/side' },
+          { key: 'ohp', label: 'Overhead press (band or light dumbbells)', reps: '8–12 reps' }
+        ] },
+        { id: 'B2', title: 'Block B — Hip + Upper Back', rounds: '2–3 rounds · Rest 60s between rounds', moves: [
+          { key: 'goodmorning', label: 'Hip hinge / good morning', reps: '10–12 reps' },
+          { key: 'pullapart', label: 'Band pull-apart or bent-over reverse fly', reps: '12–15 reps' }
+        ] },
+        { id: 'B3', title: 'Block C — Posture & Breath', rounds: '2 rounds · Rest 45s', moves: [
+          { key: 'sideplank', label: 'Side plank (knees or full)', reps: '20–30 sec/side' },
+          { key: 'birddog', label: 'Bird-dog hold', reps: '6 slow reps/side' }
+        ] }
       ]
     },
     R: {
@@ -483,8 +780,14 @@ tailwind.config = {
       duration: '10–15 min',
       equipment: 'No equipment needed',
       blocks: [
-        { id: 'R1', title: 'Easy Walk or Stroller Loop', rounds: '1 gentle session', moves: ['10–15 min casual pace outside or pacing during a call', 'No step target required on rough-sleep days'] },
-        { id: 'R2', title: 'Desk Unwind Mobility', rounds: '1–2 slow rounds', moves: ['Shoulder rolls + chest doorway stretch — 30 sec', 'Cat-cow + gentle hip flexor stretch — 30 sec/side'] }
+        { id: 'R1', title: 'Easy Walk or Stroller Loop', rounds: '1 gentle session', moves: [
+          { key: 'walk', label: 'Casual pace walk or call pacing', reps: '10–15 min' },
+          { key: 'nostep', label: 'Rough-sleep option: full rest & breath', reps: 'As needed' }
+        ] },
+        { id: 'R2', title: 'Desk Unwind Mobility', rounds: '1–2 slow rounds', moves: [
+          { key: 'stretch_upper', label: 'Shoulder rolls + chest doorway stretch', reps: '30 sec' },
+          { key: 'catcow', label: 'Cat-cow + gentle hip flexor stretch', reps: '30 sec/side' }
+        ] }
       ]
     }
   };
@@ -1180,19 +1483,36 @@ tailwind.config = {
       const card = document.createElement('div');
       card.className = `rounded-3xl p-5 border transition shadow-lg ${done ? 'bg-navy-800/80 border-emerald-500/40' : 'bg-navy-800 border-navy-line/80'}`;
       card.innerHTML = `
-        <label class="flex items-start justify-between gap-3 cursor-pointer">
-          <div class="flex items-start gap-3.5 min-w-0">
-            <input type="checkbox" ${done ? 'checked' : ''} class="mt-0.5 w-5 h-5 rounded shrink-0 cursor-pointer">
-            <div class="min-w-0">
-              <h3 class="text-base font-semibold ${done ? 'line-through text-slate-500' : 'text-white'}">${block.title}</h3>
-              <p class="text-xs text-slate-400 mt-0.5">${block.rounds}</p>
-              <ul class="mt-3 space-y-2 text-sm ${done ? 'text-slate-500' : 'text-slate-200'}">
-                ${block.moves.map(m => `<li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pulse-600 shrink-0"></span><span>${m}</span></li>`).join('')}
-              </ul>
+        <div class="space-y-3.5">
+          <label class="flex items-start justify-between gap-3 cursor-pointer">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <input type="checkbox" ${done ? 'checked' : ''} class="mt-0.5 w-5 h-5 rounded shrink-0 cursor-pointer">
+              <div class="min-w-0">
+                <h3 class="text-base font-semibold ${done ? 'line-through text-slate-500' : 'text-white'}">${block.title}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${block.rounds}</p>
+              </div>
             </div>
+            <span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full ${done ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-navy-700 text-slate-300 border border-navy-line'}">${done ? 'Done' : 'Block'}</span>
+          </label>
+
+          <div class="space-y-2.5 pl-0 sm:pl-8">
+            ${block.moves.map(m => {
+              const demo = EXERCISE_DEMOS[m.key];
+              return `
+                <div class="flex items-center gap-3 p-2 rounded-2xl bg-navy-900/55 border border-navy-line/60">
+                  <button type="button" data-demo="${m.key}" data-label="${m.label}" data-reps="${m.reps}" class="ex-demo-btn w-16 h-16 rounded-2xl bg-navy-800 border border-navy-line hover:border-pulse-500 shrink-0 p-1 transition cursor-pointer" aria-label="View animated demo and form cues for ${m.label}">
+                    ${demo ? demo.svg : ''}
+                  </button>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold leading-snug ${done ? 'text-slate-500 line-through' : 'text-white'}">${m.label}</p>
+                    <p class="text-xs text-pulse-400 font-medium mt-0.5">${m.reps}</p>
+                    <button type="button" data-demo="${m.key}" data-label="${m.label}" data-reps="${m.reps}" class="ex-demo-btn text-[11px] font-medium text-slate-400 hover:text-slate-200 underline decoration-dotted mt-0.5">Tap demo for form cues</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
-          <span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full ${done ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-navy-700 text-slate-300 border border-navy-line'}">${done ? 'Done' : 'Block'}</span>
-        </label>
+        </div>
       `;
       card.querySelector('input').addEventListener('change', (e) => {
         ds.blocks[block.id] = e.target.checked;
@@ -1200,6 +1520,13 @@ tailwind.config = {
         saveState();
         renderWorkoutView();
         showToast(e.target.checked ? `${block.title} checked off` : 'Block unchecked');
+      });
+      card.querySelectorAll('.ex-demo-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openExerciseModal(btn.dataset.demo, btn.dataset.label, btn.dataset.reps);
+        });
       });
       container.appendChild(card);
     });
@@ -1228,6 +1555,27 @@ tailwind.config = {
     saveState();
     renderWorkoutView();
     showToast(ds.workoutDone ? `Workout logged for ${formatReadableDate(state.selectedDate)}` : 'Workout status updated');
+  });
+
+  // ---- EXERCISE DEMO MODAL ----
+  function openExerciseModal(key, label, reps) {
+    const demo = EXERCISE_DEMOS[key];
+    if (!demo) return;
+    document.getElementById('ex-modal-title').textContent = label || demo.name;
+    document.getElementById('ex-modal-reps').textContent = reps || '';
+    document.getElementById('ex-modal-svg').innerHTML = demo.svg;
+    const ul = document.getElementById('ex-modal-cues');
+    ul.innerHTML = demo.cues.map(c => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-pulse-600 mt-2 shrink-0"></span><span>${c}</span></li>`).join('');
+    document.getElementById('exercise-modal').classList.remove('hidden');
+    lucide.createIcons();
+  }
+  function closeExerciseModal() {
+    document.getElementById('exercise-modal').classList.add('hidden');
+  }
+  document.getElementById('ex-modal-close-x').addEventListener('click', closeExerciseModal);
+  document.getElementById('ex-modal-close-btn').addEventListener('click', closeExerciseModal);
+  document.getElementById('exercise-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'exercise-modal') closeExerciseModal();
   });
 
   // ---- WEIGHT TREND VIEW ----
