@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,246 +21,283 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 tailwind.config = {
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
       colors: {
-        canvas: '#f4f6fa',
-        surface: '#ffffff',
-        muted: '#eaeef5',
-        ink: '#081023',
-        sub: '#52607a',
-        navy: { 800: '#101d3b', 900: '#081023', 950: '#050a16' },
-        pulse: { 50: '#fff4ed', 100: '#ffe4d4', 500: '#ff6e1a', 600: '#ff5c00', 700: '#d94d00' },
-        sage: { 50: '#fff4ed', 100: '#ffe4d4', 600: '#ff5c00', 700: '#c74500' },
-        amberwarm: { 50: '#fef7ea', 100: '#fde6bd', 600: '#b45309', 700: '#92400e' }
+        navy: {
+          950: '#050a16',
+          900: '#081023',
+          800: '#0f1a33',
+          700: '#162447',
+          600: '#1e305c',
+          line: '#24355f'
+        },
+        pulse: {
+          50: 'rgba(255,92,0,0.12)',
+          100: 'rgba(255,92,0,0.22)',
+          400: '#ff9457',
+          500: '#ff6e1a',
+          600: '#ff5c00',
+          700: '#e05000'
+        }
       }
     }
   }
 };
 </script>
 <style>
-  html, body { background: #f4f6fa; color: #081023; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
-  header { background: #081023; padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
-  main { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
-  footer { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
-  .tab-btn[aria-selected="true"] { background: #ff5c00; color: #ffffff; }
-  .day-pill[aria-pressed="true"] { background: #081023; color: #ffffff; border-color: #081023; }
-  .day-pill[aria-pressed="true"] .pill-sub { color: rgba(255,255,255,0.72); }
-  .check-row input:checked + span { text-decoration: line-through; color: #94a3b8; }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  :root { color-scheme: dark; }
+  html, body {
+    background: #081023;
+    color: #f8fafc;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  main {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+  .bottom-nav {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+  .nav-tab[aria-selected="true"] {
+    background: rgba(255, 92, 0, 0.16);
+    color: #ff8c47;
+  }
+  .nav-tab[aria-selected="true"] .nav-dot {
+    opacity: 1;
+  }
+  .check-row input:checked + span {
+    text-decoration: line-through;
+    color: #64748b;
+  }
+  input[type="date"], input[type="number"] {
+    color-scheme: dark;
+  }
+  input[type="checkbox"] {
+    accent-color: #ff5c00;
+  }
 </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-navy-900 text-slate-50">
 
-<!-- Top Header -->
-<header class="sticky top-0 z-30 bg-navy-900 text-white shadow-sm">
+<!-- Sticky Compact Top Bar -->
+<header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md border-b border-navy-line/70">
   <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <img src="./icon-192.png" alt="PulsePlan" class="w-9 h-9 rounded-xl shrink-0 border border-white/10">
+    <div class="flex items-center gap-3 min-w-0">
+      <img src="./icon-192.png" alt="PulsePlan" class="w-10 h-10 rounded-xl shrink-0 border border-white/10 shadow-sm">
       <div class="min-w-0">
-        <h1 class="text-sm font-semibold tracking-tight leading-tight text-white truncate">PulsePlan</h1>
-        <p class="text-xs text-slate-300 leading-tight truncate">WFH &amp; newborn-friendly 4-week ramp</p>
+        <h1 class="text-base font-semibold tracking-tight leading-tight text-white truncate">PulsePlan</h1>
+        <p class="text-xs text-slate-400 leading-tight truncate">WFH &amp; newborn-friendly habit plan</p>
       </div>
     </div>
-
-    <nav class="flex items-center gap-1 bg-white/10 p-1 rounded-xl shrink-0" role="tablist" aria-label="App views">
-      <button type="button" role="tab" data-tab="today" aria-selected="true" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap">Today</button>
-      <button type="button" role="tab" data-tab="workout" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white transition whitespace-nowrap">Workout</button>
-      <button type="button" role="tab" data-tab="weight" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white transition whitespace-nowrap">Trend</button>
-    </nav>
+    <span id="header-today-chip" class="shrink-0 px-3 py-1.5 rounded-full bg-navy-800 border border-navy-line text-xs font-medium text-slate-300 tabular-nums">Dec 22</span>
   </div>
 </header>
 
-<main class="flex-1 w-full max-w-3xl mx-auto px-4 py-5 space-y-5">
+<main class="flex-1 w-full max-w-3xl mx-auto px-4 py-5 pb-28 space-y-5">
 
   <!-- ==================== TODAY VIEW ==================== -->
-  <section id="view-today" class="space-y-4">
+  <section id="view-today" class="space-y-5">
 
     <!-- Real Calendar: Week Strip + Expandable Month Grid -->
-    <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3">
+    <div class="bg-navy-800 rounded-3xl p-4 sm:p-5 border border-navy-line/80 shadow-lg space-y-4">
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-prev-period" class="p-1.5 rounded-lg hover:bg-muted text-zinc-600 transition" aria-label="Previous month or week">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        <div class="flex items-center gap-1">
+          <button type="button" id="btn-prev-period" class="w-11 h-11 rounded-2xl bg-navy-700/70 hover:bg-navy-600 text-slate-200 flex items-center justify-center transition" aria-label="Previous month or week">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
           </button>
-          <h2 id="cal-month-label" class="text-sm font-semibold tracking-tight tabular-nums min-w-[116px] text-center">December 2026</h2>
-          <button type="button" id="btn-next-period" class="p-1.5 rounded-lg hover:bg-muted text-zinc-600 transition" aria-label="Next month or week">
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          <h2 id="cal-month-label" class="text-base font-semibold tracking-tight text-white tabular-nums min-w-[132px] text-center">December 2026</h2>
+          <button type="button" id="btn-next-period" class="w-11 h-11 rounded-2xl bg-navy-700/70 hover:bg-navy-600 text-slate-200 flex items-center justify-center transition" aria-label="Next month or week">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-jump-today" class="px-2.5 py-1.5 rounded-lg bg-pulse-50 text-pulse-700 hover:bg-pulse-100 text-xs font-semibold transition">Today</button>
-          <button type="button" id="btn-toggle-month" aria-expanded="false" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-muted text-zinc-700 hover:bg-zinc-200/70 text-xs font-medium transition">
-            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-jump-today" class="min-h-[44px] px-4 rounded-2xl text-sm font-semibold transition">Today</button>
+          <button type="button" id="btn-toggle-month" aria-expanded="false" class="min-h-[44px] px-3.5 rounded-2xl bg-navy-700 hover:bg-navy-600 border border-navy-line text-slate-100 text-sm font-medium inline-flex items-center gap-1.5 transition">
+            <i data-lucide="calendar" class="w-4 h-4 text-pulse-400"></i>
             <span id="toggle-month-label">Month</span>
           </button>
         </div>
       </div>
 
       <!-- Compact 7-Day Real Week Strip -->
-      <div id="week-strip" class="grid grid-cols-7 gap-1.5"></div>
+      <div id="week-strip" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
 
       <!-- Expandable Full Month Calendar Grid -->
-      <div id="month-calendar-panel" class="hidden pt-2 border-t border-zinc-100 space-y-2.5">
-        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-sub uppercase">
+      <div id="month-calendar-panel" class="hidden pt-4 border-t border-navy-line/70 space-y-3">
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
           <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
         </div>
-        <div id="month-grid" class="grid grid-cols-7 gap-1"></div>
+        <div id="month-grid" class="grid grid-cols-7 gap-1.5"></div>
 
         <!-- Legend + Plan Start Date Control -->
-        <div class="pt-2 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-sub">
-          <div class="flex items-center gap-3 flex-wrap">
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pulse-600"></span>Strength</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Done</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amberwarm-600"></span>Survival</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full ring-2 ring-pulse-600"></span>Today</span>
+        <div class="pt-3 border-t border-navy-line/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
+          <div class="flex items-center gap-3.5 flex-wrap">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-pulse-600"></span>Strength</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Done</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Survival</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full ring-2 ring-pulse-600"></span>Today</span>
           </div>
-          <label class="inline-flex items-center gap-2 shrink-0">
-            <span class="font-medium text-zinc-700">Plan start:</span>
-            <input type="date" id="plan-start-input" class="px-2 py-1 rounded-lg border border-zinc-200 bg-canvas text-xs text-zinc-800 focus:outline-none focus:ring-2 focus:ring-pulse-600/30">
+          <label class="inline-flex items-center gap-2.5 shrink-0">
+            <span class="font-medium text-slate-200">Plan start:</span>
+            <input type="date" id="plan-start-input" class="min-h-[44px] px-3 rounded-xl border border-navy-line bg-navy-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-pulse-600/50">
           </label>
         </div>
       </div>
     </div>
 
-    <!-- Day Header + Survival Mode Toggle -->
-    <div id="day-hero" class="rounded-2xl p-4 sm:p-5 border transition-colors bg-surface border-zinc-200/70 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- Day Hero + Rough-Sleep Survival Toggle -->
+    <div id="day-hero" class="rounded-3xl p-5 border transition-colors bg-navy-800 border-navy-line/80 shadow-lg space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="day-phase-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-50 text-sage-700">Week 1 · Floor Building</span>
-            <span id="day-progress-badge" class="text-xs font-medium text-sub tabular-nums">0 of 5 done</span>
+            <span id="day-phase-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-pulse-50 text-pulse-400 border border-pulse-600/25">Week 1 · Floor Building</span>
+            <span id="day-progress-badge" class="text-xs font-medium text-slate-400 tabular-nums">0 of 5 done</span>
           </div>
-          <h2 id="day-title" class="text-xl font-semibold tracking-tight mt-1">Day 1 — Observe &amp; Hydrate</h2>
-          <p id="day-subtitle" class="text-sm text-sub mt-0.5">Set up desk water and notice your normal routine without pressure.</p>
+          <h2 id="day-title" class="text-xl font-semibold tracking-tight text-white mt-2 leading-snug">Today</h2>
+          <p id="day-subtitle" class="text-sm text-slate-300 mt-1 leading-relaxed">Set up desk water and notice your normal routine without pressure.</p>
         </div>
 
         <!-- One-Tap Survival Mode Toggle -->
-        <button type="button" id="btn-survival" aria-pressed="false" class="shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer">
+        <button type="button" id="btn-survival" aria-pressed="false" class="shrink-0 min-h-[48px] px-4 rounded-2xl border text-sm font-semibold transition inline-flex items-center justify-center gap-2 cursor-pointer">
           <i data-lucide="moon" class="w-4 h-4"></i>
-          <span id="survival-label">Survival Mode</span>
+          <span id="survival-label">Rough-Sleep Mode</span>
         </button>
       </div>
 
       <!-- Survival Mode Supportive Banner -->
-      <div id="survival-banner" class="hidden rounded-xl bg-amberwarm-50 border border-amberwarm-100 p-3.5 text-sm text-amberwarm-700 flex items-start gap-2.5">
-        <i data-lucide="heart-handshake" class="w-4 h-4 mt-0.5 shrink-0 text-amberwarm-600"></i>
+      <div id="survival-banner" class="hidden rounded-2xl bg-amber-500/12 border border-amber-400/35 p-4 text-sm text-amber-100 flex items-start gap-3">
+        <i data-lucide="heart-handshake" class="w-5 h-5 mt-0.5 shrink-0 text-amber-400"></i>
         <div>
-          <p class="font-semibold leading-snug">Rough-sleep mode is on — today still counts as a win.</p>
-          <p class="mt-0.5 text-amberwarm-700/90 leading-snug">Eat at maintenance calories (no steep deficit), anchor protein and water, and swap strength work for a gentle walk or rest. Never treat a tired day as failure.</p>
+          <p class="font-semibold text-amber-200 leading-snug">Rough-sleep mode is on — today still counts as a win.</p>
+          <p class="mt-1 text-amber-100/85 leading-relaxed">Eat at maintenance calories (no steep deficit), anchor protein and water, and swap strength work for a gentle walk or rest. Never treat a tired day as failure.</p>
         </div>
       </div>
 
       <!-- Progress Bar -->
-      <div class="w-full h-2 bg-muted rounded-full overflow-hidden">
-        <div id="day-progress-bar" class="h-full bg-sage-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+      <div class="w-full h-2.5 bg-navy-700 rounded-full overflow-hidden">
+        <div id="day-progress-bar" class="h-full bg-pulse-600 rounded-full transition-all duration-300" style="width: 0%"></div>
       </div>
     </div>
 
     <!-- Daily Action Checklists Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- Habits & Desk Movement Card -->
-      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3">
+      <div class="bg-navy-800 rounded-3xl p-5 border border-navy-line/80 shadow-lg space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <i data-lucide="footprints" class="w-4 h-4 text-sage-600"></i>
-            <h3 class="text-sm font-semibold">Habits &amp; WFH Movement</h3>
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-navy-700 flex items-center justify-center text-pulse-400">
+              <i data-lucide="footprints" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-sm font-semibold text-white">Habits &amp; WFH Movement</h3>
           </div>
-          <span id="step-goal-badge" class="text-xs font-medium text-sub bg-muted px-2 py-0.5 rounded-full tabular-nums">Baseline</span>
+          <span id="step-goal-badge" class="text-xs font-medium text-slate-300 bg-navy-700 border border-navy-line px-2.5 py-1 rounded-full tabular-nums">Baseline</span>
         </div>
-        <div id="checklist-habits" class="divide-y divide-zinc-100"></div>
+        <div id="checklist-habits" class="divide-y divide-navy-line/60"></div>
       </div>
 
       <!-- Balanced Plate & Quick Protein Card -->
-      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3">
+      <div class="bg-navy-800 rounded-3xl p-5 border border-navy-line/80 shadow-lg space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <i data-lucide="utensils" class="w-4 h-4 text-sage-600"></i>
-            <h3 class="text-sm font-semibold">Balanced Plate &amp; Meals</h3>
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-navy-700 flex items-center justify-center text-pulse-400">
+              <i data-lucide="utensils" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-sm font-semibold text-white">Balanced Plate &amp; Meals</h3>
           </div>
-          <span id="nutrition-mode-badge" class="text-xs font-medium text-sage-700 bg-sage-50 px-2 py-0.5 rounded-full">80/20 Flex</span>
+          <span id="nutrition-mode-badge" class="text-xs font-semibold text-pulse-400 bg-pulse-50 border border-pulse-600/25 px-2.5 py-1 rounded-full">80/20 Flex</span>
         </div>
-        <div id="checklist-nutrition" class="divide-y divide-zinc-100"></div>
-        <p class="text-xs text-sub bg-muted/70 rounded-xl p-2.5 leading-relaxed">
-          <strong class="font-medium text-zinc-700">Under-5-min WFH defaults:</strong> Greek yogurt + berries, hard-boiled eggs, rotisserie chicken wrap, cottage cheese + pre-washed veggies.
+        <div id="checklist-nutrition" class="divide-y divide-navy-line/60"></div>
+        <p class="text-xs text-slate-300 bg-navy-700/70 border border-navy-line/60 rounded-2xl p-3 leading-relaxed">
+          <strong class="font-semibold text-white">Under-5-min WFH defaults:</strong> Greek yogurt + berries, hard-boiled eggs, rotisserie chicken wrap, cottage cheese + pre-washed veggies.
         </p>
       </div>
     </div>
 
     <!-- Today's Activity / Workout Preview Card -->
-    <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-start gap-3 min-w-0">
-        <div id="today-activity-icon-wrap" class="w-10 h-10 rounded-xl bg-sage-50 text-sage-700 flex items-center justify-center shrink-0">
-          <i data-lucide="dumbbell" class="w-5 h-5"></i>
+    <div class="bg-navy-800 rounded-3xl p-5 border border-navy-line/80 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-start gap-3.5 min-w-0">
+        <div id="today-activity-icon-wrap" class="w-12 h-12 rounded-2xl bg-pulse-50 border border-pulse-600/25 text-pulse-400 flex items-center justify-center shrink-0">
+          <i data-lucide="dumbbell" class="w-6 h-6"></i>
         </div>
         <div class="min-w-0">
-          <p id="today-activity-label" class="text-xs font-medium text-sub uppercase tracking-wide">Today's Movement</p>
-          <h3 id="today-activity-title" class="text-base font-semibold leading-snug">Gentle Desk Mobility &amp; Baseline Walk</h3>
-          <p id="today-activity-desc" class="text-sm text-sub leading-snug mt-0.5">10–15 min easy walk (fake commute or stroller). No pressure to lift yet.</p>
+          <p id="today-activity-label" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Today's Movement</p>
+          <h3 id="today-activity-title" class="text-base font-semibold text-white leading-snug mt-0.5">Gentle Desk Mobility &amp; Baseline Walk</h3>
+          <p id="today-activity-desc" class="text-sm text-slate-300 leading-relaxed mt-0.5">10–15 min easy walk (fake commute or stroller).</p>
         </div>
       </div>
-      <button type="button" id="btn-open-workout" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-medium hover:bg-navy-800 transition">
+      <button type="button" id="btn-open-workout" class="shrink-0 min-h-[48px] px-5 rounded-2xl bg-pulse-600 hover:bg-pulse-500 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition shadow-md shadow-pulse-600/20">
         <span>Open Workout</span>
         <i data-lucide="arrow-right" class="w-4 h-4"></i>
       </button>
     </div>
 
     <!-- Week Focus Strip -->
-    <div class="bg-muted/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-      <div>
-        <span class="font-semibold text-zinc-800" id="week-focus-title">Week 1 focus:</span>
-        <span class="text-zinc-600" id="week-focus-desc">Set up desk water, move trigger snacks out of reach, and observe your actual daily steps.</span>
+    <div class="bg-navy-800/70 border border-navy-line/60 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm">
+      <div class="text-slate-300 leading-relaxed">
+        <span class="font-semibold text-white" id="week-focus-title">Week 1 focus:</span>
+        <span id="week-focus-desc">Set up desk water, move trigger snacks out of reach, and observe your actual daily steps.</span>
       </div>
-      <span class="text-xs font-medium text-sub whitespace-nowrap tabular-nums" id="week-completion-stat">0 / 7 days active</span>
+      <span class="text-xs font-semibold text-slate-400 whitespace-nowrap tabular-nums" id="week-completion-stat">0 / 7 days active</span>
     </div>
   </section>
 
   <!-- ==================== WORKOUT VIEW ==================== -->
-  <section id="view-workout" class="hidden space-y-4">
+  <section id="view-workout" class="hidden space-y-5">
 
-    <!-- Session Selector -->
-    <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <!-- Session Selector + Rest Timer -->
+    <div class="bg-navy-800 rounded-3xl p-5 border border-navy-line/80 shadow-lg space-y-4">
+      <div class="space-y-3">
         <div>
-          <h2 class="text-lg font-semibold tracking-tight">Pause-Friendly Home Strength</h2>
-          <p class="text-xs text-sub">20–30 min in short superset blocks. Baby wakes up? Tap Pause—even one block counts as a win.</p>
+          <h2 class="text-xl font-semibold tracking-tight text-white">Pause-Friendly Home Strength</h2>
+          <p class="text-sm text-slate-400 mt-0.5">20–30 min in short superset blocks. Baby wakes up? Tap Pause—even one block counts as a win.</p>
         </div>
-        <div class="flex items-center gap-1 bg-muted p-1 rounded-xl shrink-0" role="group" aria-label="Choose workout">
-          <button type="button" data-workout="A" class="wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Session A</button>
-          <button type="button" data-workout="B" class="wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Session B</button>
-          <button type="button" data-workout="R" class="wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Recovery</button>
+        <div class="grid grid-cols-3 gap-2 bg-navy-900 p-1.5 rounded-2xl border border-navy-line/70" role="group" aria-label="Choose workout">
+          <button type="button" data-workout="A" class="wo-tab-btn min-h-[44px] rounded-xl text-sm font-semibold transition">Session A</button>
+          <button type="button" data-workout="B" class="wo-tab-btn min-h-[44px] rounded-xl text-sm font-semibold transition">Session B</button>
+          <button type="button" data-workout="R" class="wo-tab-btn min-h-[44px] rounded-xl text-sm font-semibold transition">Recovery</button>
         </div>
       </div>
 
       <!-- Rest / Block Timer -->
-      <div class="bg-muted/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-surface border border-zinc-200/80 flex items-center justify-center shrink-0">
-            <i data-lucide="timer" class="w-5 h-5 text-sage-600"></i>
-          </div>
-          <div>
-            <p class="text-xs font-medium text-sub" id="timer-status-label">Rest / block timer (ready)</p>
-            <p class="text-3xl font-semibold tracking-tight tabular-nums leading-tight" id="timer-display">01:00</p>
+      <div class="bg-navy-700/80 border border-navy-line/80 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-navy-800 border border-navy-line flex items-center justify-center shrink-0">
+              <i data-lucide="timer" class="w-6 h-6 text-pulse-400"></i>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400" id="timer-status-label">Rest / block timer (ready)</p>
+              <p class="text-4xl font-bold tracking-tight text-white tabular-nums leading-tight" id="timer-display">01:00</p>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-col gap-2">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" data-preset="30" class="preset-btn px-2.5 py-1 rounded-lg bg-surface border border-zinc-200 text-xs font-medium hover:bg-zinc-50 transition">30s</button>
-            <button type="button" data-preset="45" class="preset-btn px-2.5 py-1 rounded-lg bg-surface border border-zinc-200 text-xs font-medium hover:bg-zinc-50 transition">45s</button>
-            <button type="button" data-preset="60" class="preset-btn px-2.5 py-1 rounded-lg bg-surface border border-zinc-200 text-xs font-medium hover:bg-zinc-50 transition">60s</button>
-            <button type="button" data-preset="90" class="preset-btn px-2.5 py-1 rounded-lg bg-surface border border-zinc-200 text-xs font-medium hover:bg-zinc-50 transition">90s</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btn-timer-toggle" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-sage-600 text-white text-xs font-semibold hover:bg-sage-700 transition inline-flex items-center justify-center gap-1.5">
-              <i data-lucide="play" class="w-3.5 h-3.5"></i>
-              <span id="timer-toggle-text">Start</span>
-            </button>
-            <button type="button" id="btn-timer-reset" class="px-3 py-2 rounded-xl bg-surface border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition">Reset</button>
-          </div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-preset="30" class="preset-btn min-h-[44px] rounded-xl bg-navy-800 border border-navy-line text-sm font-semibold text-slate-200 hover:bg-navy-600 transition">30s</button>
+          <button type="button" data-preset="45" class="preset-btn min-h-[44px] rounded-xl bg-navy-800 border border-navy-line text-sm font-semibold text-slate-200 hover:bg-navy-600 transition">45s</button>
+          <button type="button" data-preset="60" class="preset-btn min-h-[44px] rounded-xl bg-navy-800 border border-navy-line text-sm font-semibold text-slate-200 hover:bg-navy-600 transition">60s</button>
+          <button type="button" data-preset="90" class="preset-btn min-h-[44px] rounded-xl bg-navy-800 border border-navy-line text-sm font-semibold text-slate-200 hover:bg-navy-600 transition">90s</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="btn-timer-toggle" class="col-span-2 min-h-[48px] px-4 rounded-2xl bg-pulse-600 hover:bg-pulse-500 text-white text-sm font-semibold transition inline-flex items-center justify-center gap-2 shadow-md shadow-pulse-600/20">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span id="timer-toggle-text">Start</span>
+          </button>
+          <button type="button" id="btn-timer-reset" class="min-h-[48px] px-4 rounded-2xl bg-navy-800 border border-navy-line text-sm font-semibold text-slate-200 hover:bg-navy-600 transition">Reset</button>
         </div>
       </div>
     </div>
@@ -268,80 +305,80 @@ tailwind.config = {
     <!-- Workout Blocks -->
     <div id="workout-blocks-container" class="space-y-3"></div>
 
-    <!-- Sync Workout Complete to Selected Day -->
-    <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- Sync Workout Complete to Selected Date -->
+    <div class="bg-navy-800 rounded-3xl p-5 border border-navy-line/80 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <p class="text-sm font-semibold" id="wo-sync-label">Saving progress to Day 1</p>
-        <p class="text-xs text-sub">Blocks checked above are remembered automatically even if you pause and come back later.</p>
+        <p class="text-sm font-semibold text-white" id="wo-sync-label">Saving progress to today</p>
+        <p class="text-xs text-slate-400 mt-0.5">Checked blocks save automatically even if you pause and come back later.</p>
       </div>
-      <button type="button" id="btn-complete-day-workout" class="shrink-0 px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-medium hover:bg-navy-800 transition">
-        Mark Today's Workout Done
+      <button type="button" id="btn-complete-day-workout" class="shrink-0 min-h-[48px] px-5 rounded-2xl bg-pulse-600 hover:bg-pulse-500 text-white text-sm font-semibold transition">
+        Mark Workout Done
       </button>
     </div>
   </section>
 
   <!-- ==================== WEIGHT TREND VIEW ==================== -->
-  <section id="view-weight" class="hidden space-y-4">
+  <section id="view-weight" class="hidden space-y-5">
 
     <!-- Quick Entry Form -->
-    <div class="bg-surface rounded-2xl p-4 sm:p-5 border border-zinc-200/70 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="bg-navy-800 rounded-3xl p-5 border border-navy-line/80 shadow-lg space-y-4">
+      <div class="flex items-start justify-between gap-3">
         <div>
-          <h2 class="text-lg font-semibold tracking-tight">Calm Weight Trend Tracker</h2>
-          <p class="text-xs text-sub">Log when convenient. Daily spikes of 1–3 lb are usually water, sodium, stress, or poor sleep—watch the 7-day average.</p>
+          <h2 class="text-xl font-semibold tracking-tight text-white">Calm Weight Trend</h2>
+          <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">Daily spikes of 1–3 lb are usually water, sodium, stress, or poor sleep—watch the 7-day rolling average.</p>
         </div>
-        <div class="flex items-center gap-1 bg-muted p-1 rounded-xl shrink-0" role="group" aria-label="Weight unit">
-          <button type="button" data-unit="lb" class="unit-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">lb</button>
-          <button type="button" data-unit="kg" class="unit-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">kg</button>
+        <div class="flex items-center gap-1 bg-navy-900 p-1 rounded-xl border border-navy-line shrink-0" role="group" aria-label="Weight unit">
+          <button type="button" data-unit="lb" class="unit-btn min-h-[38px] min-w-[44px] px-3 rounded-lg text-xs font-semibold transition">lb</button>
+          <button type="button" data-unit="kg" class="unit-btn min-h-[38px] min-w-[44px] px-3 rounded-lg text-xs font-semibold transition">kg</button>
         </div>
       </div>
 
-      <form id="weight-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+      <form id="weight-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
         <div class="sm:col-span-5">
-          <label for="w-date" class="block text-xs font-medium text-sub mb-1">Date</label>
-          <input type="date" id="w-date" required class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-sage-600/30 focus:border-sage-600">
+          <label for="w-date" class="block text-xs font-medium text-slate-300 mb-1.5">Date</label>
+          <input type="date" id="w-date" required class="w-full min-h-[48px] px-3.5 rounded-2xl border border-navy-line bg-navy-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-pulse-600/50">
         </div>
         <div class="sm:col-span-4">
-          <label for="w-value" class="block text-xs font-medium text-sub mb-1">Weight (<span id="w-unit-label">lb</span>)</label>
-          <input type="number" id="w-value" step="0.1" min="20" max="700" placeholder="e.g. 185.4" required class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-canvas text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sage-600/30 focus:border-sage-600">
+          <label for="w-value" class="block text-xs font-medium text-slate-300 mb-1.5">Weight (<span id="w-unit-label">lb</span>)</label>
+          <input type="number" id="w-value" step="0.1" min="20" max="700" placeholder="e.g. 185.4" required class="w-full min-h-[48px] px-3.5 rounded-2xl border border-navy-line bg-navy-700 text-sm text-white placeholder-slate-500 tabular-nums focus:outline-none focus:ring-2 focus:ring-pulse-600/50">
         </div>
         <div class="sm:col-span-3">
-          <button type="submit" class="w-full px-4 py-2 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700 transition">Save Entry</button>
+          <button type="submit" class="w-full min-h-[48px] px-4 rounded-2xl bg-pulse-600 hover:bg-pulse-500 text-white text-sm font-semibold transition shadow-md shadow-pulse-600/20">Save</button>
         </div>
       </form>
-      <p id="weight-form-error" class="hidden text-xs text-red-600 font-medium"></p>
+      <p id="weight-form-error" class="hidden text-xs text-rose-400 font-medium"></p>
     </div>
 
     <!-- Trend Summary KPIs -->
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm">
-        <p class="text-xs text-sub">Latest check-in</p>
-        <p class="text-xl font-semibold tabular-nums mt-0.5" id="stat-latest">—</p>
+      <div class="bg-navy-800 rounded-2xl p-4 border border-navy-line/80 shadow-lg">
+        <p class="text-xs text-slate-400">Latest check-in</p>
+        <p class="text-xl font-bold text-white tabular-nums mt-1" id="stat-latest">—</p>
       </div>
-      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm">
-        <p class="text-xs text-sub">7-day trend avg</p>
-        <p class="text-xl font-semibold tabular-nums text-sage-700 mt-0.5" id="stat-avg">—</p>
+      <div class="bg-navy-800 rounded-2xl p-4 border border-navy-line/80 shadow-lg">
+        <p class="text-xs text-slate-400">7-day trend avg</p>
+        <p class="text-xl font-bold tabular-nums text-pulse-400 mt-1" id="stat-avg">—</p>
       </div>
-      <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm col-span-2 sm:col-span-1">
-        <p class="text-xs text-sub">Change vs. start</p>
-        <p class="text-xl font-semibold tabular-nums mt-0.5" id="stat-change">—</p>
+      <div class="bg-navy-800 rounded-2xl p-4 border border-navy-line/80 shadow-lg col-span-2 sm:col-span-1">
+        <p class="text-xs text-slate-400">Change vs. start</p>
+        <p class="text-xl font-bold text-white tabular-nums mt-1" id="stat-change">—</p>
       </div>
     </div>
 
     <!-- Chart Card -->
-    <div class="bg-surface rounded-2xl p-4 sm:p-5 border border-zinc-200/70 shadow-sm space-y-3">
+    <div class="bg-navy-800 rounded-3xl p-5 border border-navy-line/80 shadow-lg space-y-3">
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <h3 class="text-sm font-semibold">Daily Scale vs. 7-Day Rolling Average</h3>
-        <div class="flex items-center gap-3 text-xs text-sub">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-zinc-400/70"></span>Daily</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 rounded bg-sage-600"></span>7-day trend</span>
+        <h3 class="text-sm font-semibold text-white">Daily Scale vs. 7-Day Rolling Average</h3>
+        <div class="flex items-center gap-3 text-xs text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400/70"></span>Daily</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 rounded bg-pulse-600"></span>7-day trend</span>
         </div>
       </div>
 
-      <div id="chart-empty" class="py-12 text-center bg-canvas rounded-xl border border-dashed border-zinc-200 px-4">
-        <i data-lucide="line-chart" class="w-6 h-6 text-zinc-400 mx-auto mb-2"></i>
-        <p class="text-sm font-medium text-zinc-700">No weigh-ins logged yet</p>
-        <p class="text-xs text-sub mt-1 max-w-sm mx-auto">Add your first check-in above. Once you have 2+ entries, your calm trend line will appear here automatically.</p>
+      <div id="chart-empty" class="py-12 text-center bg-navy-900/60 rounded-2xl border border-dashed border-navy-line px-4">
+        <i data-lucide="line-chart" class="w-7 h-7 text-slate-500 mx-auto mb-2"></i>
+        <p class="text-sm font-semibold text-slate-200">No weigh-ins logged yet</p>
+        <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">Add your first check-in above. Once you have 2+ entries, your calm trend line will appear automatically.</p>
       </div>
 
       <div id="chart-wrap" class="relative h-64 hidden">
@@ -349,49 +386,64 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Recent Entries Table -->
-    <div id="entries-card" class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3 hidden">
+    <!-- Recent Entries List -->
+    <div id="entries-card" class="bg-navy-800 rounded-3xl p-5 border border-navy-line/80 shadow-lg space-y-3 hidden">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-semibold">Logged Check-Ins</h3>
-        <button type="button" id="btn-clear-weights" class="text-xs font-medium text-sub hover:text-red-600 transition">Clear all</button>
+        <h3 class="text-sm font-semibold text-white">Logged Check-Ins</h3>
+        <button type="button" id="btn-clear-weights" class="min-h-[38px] px-3 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">Clear all</button>
       </div>
-      <div class="divide-y divide-zinc-100 max-h-60 overflow-y-auto" id="entries-list"></div>
+      <div class="divide-y divide-navy-line/60 max-h-64 overflow-y-auto" id="entries-list"></div>
     </div>
 
     <!-- Maintenance Corridor Reference -->
-    <div class="bg-muted/70 rounded-2xl p-4 text-sm text-zinc-700 leading-relaxed space-y-1">
-      <p class="font-semibold text-zinc-800">Core break-the-cycle pillars</p>
-      <p class="text-xs text-sub">Aim for <strong>0.5–1% body weight/week</strong> during fat-loss blocks, take <strong>1–2 week maintenance breaks</strong> every 8–12 weeks, and keep a calm <strong>3–5 lb maintenance buffer</strong> once you reach your goal. Never miss twice.</p>
+    <div class="bg-navy-800/70 border border-navy-line/60 rounded-2xl p-4 text-sm text-slate-300 leading-relaxed space-y-1">
+      <p class="font-semibold text-white">Core break-the-cycle pillars</p>
+      <p class="text-xs text-slate-400">Aim for <strong class="text-slate-200">0.5–1% body weight/week</strong> during fat-loss blocks, take <strong class="text-slate-200">1–2 week maintenance breaks</strong> every 8–12 weeks, and keep a calm <strong class="text-slate-200">3–5 lb maintenance buffer</strong> once you reach your goal. Never miss twice.</p>
     </div>
   </section>
 
+  <!-- Subtle Medical / Reset Footer -->
+  <footer class="pt-2 pb-4 border-t border-navy-line/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
+    <p class="leading-relaxed">Data saves locally on this device. Before major weight loss or training changes—especially postpartum or during the newborn season—consider checking in with a doctor or registered dietitian.</p>
+    <button type="button" id="btn-reset-progress" class="shrink-0 min-h-[40px] px-3 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 underline decoration-dotted text-left sm:text-right transition">Reset check-offs</button>
+  </footer>
 </main>
 
-<!-- Footer Note -->
-<footer class="max-w-3xl w-full mx-auto px-4 pb-6 pt-2">
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-sub border-t border-zinc-200/70 pt-4">
-    <p>Progress saves automatically in your browser. Before major weight loss or training changes—especially postpartum or during the newborn season—consider checking in with a doctor or registered dietitian.</p>
-    <button type="button" id="btn-reset-progress" class="shrink-0 text-left sm:text-right hover:text-red-600 underline decoration-dotted transition">Reset check-offs</button>
+<!-- Sleek Fixed Bottom Navigation Bar (Thumb-Friendly) -->
+<nav class="bottom-nav fixed bottom-0 inset-x-0 z-30 bg-navy-900/95 backdrop-blur-md border-t border-navy-line/80" role="tablist" aria-label="Primary navigation">
+  <div class="max-w-3xl mx-auto pt-2 grid grid-cols-3 gap-2">
+    <button type="button" role="tab" data-tab="today" aria-selected="true" class="nav-tab min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold text-slate-400 hover:text-slate-200 transition">
+      <i data-lucide="calendar-days" class="w-5 h-5"></i>
+      <span>Today</span>
+    </button>
+    <button type="button" role="tab" data-tab="workout" aria-selected="false" class="nav-tab min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold text-slate-400 hover:text-slate-200 transition">
+      <i data-lucide="dumbbell" class="w-5 h-5"></i>
+      <span>Workout</span>
+    </button>
+    <button type="button" role="tab" data-tab="weight" aria-selected="false" class="nav-tab min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-1 text-xs font-semibold text-slate-400 hover:text-slate-200 transition">
+      <i data-lucide="trending-down" class="w-5 h-5"></i>
+      <span>Trend</span>
+    </button>
   </div>
-</footer>
+</nav>
 
 <!-- In-Page Confirmation Modal -->
-<div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="bg-surface rounded-2xl p-5 max-w-sm w-full shadow-xl border border-zinc-200 space-y-4">
+<div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="bg-navy-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-navy-line space-y-5">
     <div>
-      <h3 id="modal-title" class="text-base font-semibold">Reset progress?</h3>
-      <p id="modal-body" class="text-sm text-sub mt-1">This will clear saved check-offs. Your decision cannot be undone.</p>
+      <h3 id="modal-title" class="text-base font-semibold text-white">Reset progress?</h3>
+      <p id="modal-body" class="text-sm text-slate-300 mt-1.5 leading-relaxed">This will clear saved check-offs. This action cannot be undone.</p>
     </div>
-    <div class="flex items-center justify-end gap-2">
-      <button type="button" id="modal-cancel" class="px-3.5 py-2 rounded-xl bg-muted text-sm font-medium text-zinc-700 hover:bg-zinc-200/70 transition">Cancel</button>
-      <button type="button" id="modal-confirm" class="px-3.5 py-2 rounded-xl bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition">Confirm</button>
+    <div class="grid grid-cols-2 gap-2.5">
+      <button type="button" id="modal-cancel" class="min-h-[46px] rounded-2xl bg-navy-700 border border-navy-line text-sm font-semibold text-slate-200 hover:bg-navy-600 transition">Cancel</button>
+      <button type="button" id="modal-confirm" class="min-h-[46px] rounded-2xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-500 transition">Confirm</button>
     </div>
   </div>
 </div>
 
 <!-- Toast -->
-<div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
-  <div class="bg-navy-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg" id="toast-text">Saved</div>
+<div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+  <div class="bg-navy-700 border border-pulse-600/40 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl" id="toast-text">Saved</div>
 </div>
 
 <script>
@@ -411,33 +463,9 @@ tailwind.config = {
       duration: '20–30 min',
       equipment: 'Bodyweight, bands, or dumbbells',
       blocks: [
-        {
-          id: 'A1',
-          title: 'Block A — Lower + Push',
-          rounds: '2–3 rounds · Rest 60s between rounds',
-          moves: [
-            'Chair or goblet squat — 8–12 reps',
-            'Wall, incline, or knee push-up — 8–12 reps'
-          ]
-        },
-        {
-          id: 'A2',
-          title: 'Block B — Hinge + Pull',
-          rounds: '2–3 rounds · Rest 60s between rounds',
-          moves: [
-            'Glute bridge or Romanian deadlift — 10–12 reps',
-            'Band or dumbbell row — 10–12 reps/side'
-          ]
-        },
-        {
-          id: 'A3',
-          title: 'Block C — Core Finisher',
-          rounds: '2 rounds · Rest 45s',
-          moves: [
-            'Dead bug — 6–8 slow reps/side',
-            'Suitcase carry or march in place — 30–45 sec/side'
-          ]
-        }
+        { id: 'A1', title: 'Block A — Lower + Push', rounds: '2–3 rounds · Rest 60s between rounds', moves: ['Chair or goblet squat — 8–12 reps', 'Wall, incline, or knee push-up — 8–12 reps'] },
+        { id: 'A2', title: 'Block B — Hinge + Pull', rounds: '2–3 rounds · Rest 60s between rounds', moves: ['Glute bridge or Romanian deadlift — 10–12 reps', 'Band or dumbbell row — 10–12 reps/side'] },
+        { id: 'A3', title: 'Block C — Core Finisher', rounds: '2 rounds · Rest 45s', moves: ['Dead bug — 6–8 slow reps/side', 'Suitcase carry or march in place — 30–45 sec/side'] }
       ]
     },
     B: {
@@ -445,33 +473,9 @@ tailwind.config = {
       duration: '20–30 min',
       equipment: 'Bodyweight, bands, or dumbbells',
       blocks: [
-        {
-          id: 'B1',
-          title: 'Block A — Single-Leg + Overhead',
-          rounds: '2–3 rounds · Rest 60s between rounds',
-          moves: [
-            'Assisted reverse lunge or step-back — 6–10 reps/side',
-            'Overhead press (band or light dumbbells) — 8–12 reps'
-          ]
-        },
-        {
-          id: 'B2',
-          title: 'Block B — Hip + Upper Back',
-          rounds: '2–3 rounds · Rest 60s between rounds',
-          moves: [
-            'Hip hinge / good morning — 10–12 reps',
-            'Band pull-apart or bent-over reverse fly — 12–15 reps'
-          ]
-        },
-        {
-          id: 'B3',
-          title: 'Block C — Posture & Breath',
-          rounds: '2 rounds · Rest 45s',
-          moves: [
-            'Side plank (knees or full) — 20–30 sec/side',
-            'Bird-dog hold — 6 slow reps/side'
-          ]
-        }
+        { id: 'B1', title: 'Block A — Single-Leg + Overhead', rounds: '2–3 rounds · Rest 60s between rounds', moves: ['Assisted reverse lunge or step-back — 6–10 reps/side', 'Overhead press (band or light dumbbells) — 8–12 reps'] },
+        { id: 'B2', title: 'Block B — Hip + Upper Back', rounds: '2–3 rounds · Rest 60s between rounds', moves: ['Hip hinge / good morning — 10–12 reps', 'Band pull-apart or bent-over reverse fly — 12–15 reps'] },
+        { id: 'B3', title: 'Block C — Posture & Breath', rounds: '2 rounds · Rest 45s', moves: ['Side plank (knees or full) — 20–30 sec/side', 'Bird-dog hold — 6 slow reps/side'] }
       ]
     },
     R: {
@@ -479,24 +483,8 @@ tailwind.config = {
       duration: '10–15 min',
       equipment: 'No equipment needed',
       blocks: [
-        {
-          id: 'R1',
-          title: 'Easy Walk or Stroller Loop',
-          rounds: '1 gentle session',
-          moves: [
-            '10–15 min casual pace outside or pacing during a call',
-            'No step target required on rough-sleep days'
-          ]
-        },
-        {
-          id: 'R2',
-          title: 'Desk Unwind Mobility',
-          rounds: '1–2 slow rounds',
-          moves: [
-            'Shoulder rolls + chest doorway stretch — 30 sec',
-            'Cat-cow + gentle hip flexor stretch — 30 sec/side'
-          ]
-        }
+        { id: 'R1', title: 'Easy Walk or Stroller Loop', rounds: '1 gentle session', moves: ['10–15 min casual pace outside or pacing during a call', 'No step target required on rough-sleep days'] },
+        { id: 'R2', title: 'Desk Unwind Mobility', rounds: '1–2 slow rounds', moves: ['Shoulder rolls + chest doorway stretch — 30 sec', 'Cat-cow + gentle hip flexor stretch — 30 sec/side'] }
       ]
     }
   };
@@ -516,7 +504,7 @@ tailwind.config = {
 
       if (week === 1) {
         stepGoal = 'Track baseline';
-        const w1Titles = [
+        const w1 = [
           ['Observe & Hydrate', 'Put a full water bottle at your desk and note your normal meal times.'],
           ['Clear Desk Friction', 'Move hyper-palatable snacks out of immediate sight (top shelf or bin).'],
           ['Audio-Call Pacing', 'Pace around the room during one audio-only call today.'],
@@ -525,13 +513,12 @@ tailwind.config = {
           ['Easy Stroller Walk', 'Enjoy a casual 10–15 min stroller walk with no pace goal.'],
           ['Week 1 Reset', 'Rest up and prep water + fruit on the counter for Monday.']
         ];
-        title = `Day ${i} — ${w1Titles[dow][0]}`;
-        subtitle = w1Titles[dow][1];
+        title = `Day ${i} — ${w1[dow][0]}`; subtitle = w1[dow][1];
         activityTitle = dow === 5 ? 'Casual Stroller Walk' : 'Baseline Movement & Mobility';
         activityDesc = 'Keep movement gentle while observing how many steps you naturally hit.';
       } else if (week === 2) {
         stepGoal = '+1,500 steps/day';
-        const w2Titles = [
+        const w2 = [
           ['Quick Protein Launch', 'Use a <5-min high-protein lunch (e.g., Greek yogurt, eggs, chicken).'],
           ['Fake Commute Walk', 'Take a 10-min walk before logging in or right after closing your laptop.'],
           ['Balanced Plate Practice', 'Aim for ½ veggies/fruit and ¼ protein at two meals today.'],
@@ -540,19 +527,15 @@ tailwind.config = {
           ['Weekend Stroller Loop', 'Aim for a relaxed 15–20 min walk with the baby.'],
           ['Quick Protein Prep', 'Wash fruit/veggies or boil eggs so Monday lunch takes zero effort.']
         ];
-        title = `Day ${i} — ${w2Titles[dow][0]}`;
-        subtitle = w2Titles[dow][1];
+        title = `Day ${i} — ${w2[dow][0]}`; subtitle = w2[dow][1];
         activityTitle = 'Desk-Anchored Walking';
         activityDesc = 'Add ~1,500 steps over your Week 1 baseline using short, natural breaks.';
       } else if (week === 3) {
         stepGoal = '+1,500–2,000 steps';
-        const isA = dow === 0 || dow === 4;
-        const isB = dow === 2;
-        if (isA) { workoutKey = 'A'; activityTitle = 'Full-Body A (20–30 min)'; activityDesc = 'Short superset blocks at home. Pause anytime if the baby wakes.'; }
-        else if (isB) { workoutKey = 'B'; activityTitle = 'Full-Body B (20–30 min)'; activityDesc = 'Short superset blocks at home. Even 1 finished block counts.'; }
+        if (dow === 0 || dow === 4) { workoutKey = 'A'; activityTitle = 'Full-Body A (20–30 min)'; activityDesc = 'Short superset blocks at home. Pause anytime if the baby wakes.'; }
+        else if (dow === 2) { workoutKey = 'B'; activityTitle = 'Full-Body B (20–30 min)'; activityDesc = 'Short superset blocks at home. Even 1 finished block counts.'; }
         else { workoutKey = 'R'; activityTitle = 'Active Recovery Walk'; activityDesc = 'Fake commute, audio-call pacing, or stroller walk.'; }
-
-        const w3Titles = [
+        const w3 = [
           ['First Strength Block', 'Try Session A—pause between blocks whenever you need.'],
           ['Walk & Protein Anchor', 'Keep lunches fast and protein-first with a mid-day walk.'],
           ['Strength Session B', 'Two or three quick rounds of Session B at your own pace.'],
@@ -561,17 +544,13 @@ tailwind.config = {
           ['Family Stroller Walk', 'Low-impact outdoor movement to decompress.'],
           ['Prep & Plan Ahead', 'Stock quick grab-and-go proteins for the week ahead.']
         ];
-        title = `Day ${i} — ${w3Titles[dow][0]}`;
-        subtitle = w3Titles[dow][1];
+        title = `Day ${i} — ${w3[dow][0]}`; subtitle = w3[dow][1];
       } else {
         stepGoal = '+2,000 steps/day';
-        const isA = dow === 0 || dow === 4;
-        const isB = dow === 2;
-        if (isA) { workoutKey = 'A'; activityTitle = 'Full-Body A (20–30 min)'; activityDesc = 'Controlled reps at home; add slight difficulty only if recovered.'; }
-        else if (isB) { workoutKey = 'B'; activityTitle = 'Full-Body B (20–30 min)'; activityDesc = 'Controlled reps at home; pause and resume freely.'; }
+        if (dow === 0 || dow === 4) { workoutKey = 'A'; activityTitle = 'Full-Body A (20–30 min)'; activityDesc = 'Controlled reps at home; add slight difficulty only if recovered.'; }
+        else if (dow === 2) { workoutKey = 'B'; activityTitle = 'Full-Body B (20–30 min)'; activityDesc = 'Controlled reps at home; pause and resume freely.'; }
         else { workoutKey = 'R'; activityTitle = 'NEAT & Recovery Walk'; activityDesc = 'Low-impact cardio/walking that leaves you feeling better.'; }
-
-        const w4Titles = [
+        const w4 = [
           ['Lock the Strength Habit', 'Complete Session A and keep your desk water bottle full.'],
           ['Step & Protein Flow', 'Anchor protein at lunch plus a post-lunch walk.'],
           ['Session B Check-In', 'Keep reps smooth and stop if exhausted after a rough night.'],
@@ -580,21 +559,21 @@ tailwind.config = {
           ['Low-Impact Weekend Walk', 'Easy stroller walk, cycling, or gentle stretch.'],
           ['Ready for Phase 2', 'Review your 4-week baseline; consider gentle portions next week.']
         ];
-        title = `Day ${i} — ${w4Titles[dow][0]}`;
-        subtitle = w4Titles[dow][1];
+        title = `Day ${i} — ${w4[dow][0]}`; subtitle = w4[dow][1];
       }
 
-      const habits = [
-        { id: 'water', text: 'Full water bottle kept at desk & refilled' },
-        { id: 'move', text: week === 1 ? '10 min easy desk/stroller walk' : `Desk-anchored walk (${stepGoal})` },
-        { id: 'breaks', text: 'Two 5-min stand/stretch breaks between calls' }
-      ];
-      const nutrition = [
-        { id: 'protein', text: 'Protein anchor at 2+ meals (Greek yogurt, eggs, chicken, beans)' },
-        { id: 'plate', text: 'Balanced plate check (½ veggies/fruit, ¼ protein, ¼ carbs)' }
-      ];
-
-      days.push({ day: i, week, dayLabel: dayNames[dow], title, subtitle, stepGoal, workoutKey, activityTitle, activityDesc, habits, nutrition });
+      days.push({
+        day: i, week, dayLabel: dayNames[dow], title, subtitle, stepGoal, workoutKey, activityTitle, activityDesc,
+        habits: [
+          { id: 'water', text: 'Full water bottle kept at desk & refilled' },
+          { id: 'move', text: week === 1 ? '10 min easy desk/stroller walk' : `Desk-anchored walk (${stepGoal})` },
+          { id: 'breaks', text: 'Two 5-min stand/stretch breaks between calls' }
+        ],
+        nutrition: [
+          { id: 'protein', text: 'Protein anchor at 2+ meals (Greek yogurt, eggs, chicken, beans)' },
+          { id: 'plate', text: 'Balanced plate check (½ veggies/fruit, ¼ protein, ¼ carbs)' }
+        ]
+      });
     }
     return days;
   }
@@ -611,10 +590,7 @@ tailwind.config = {
     return new Date(y, m - 1, d);
   }
   function formatISODate(dt) {
-    const y = dt.getFullYear();
-    const m = String(dt.getMonth() + 1).padStart(2, '0');
-    const d = String(dt.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
   }
   function addDaysISO(iso, delta) {
     const dt = parseISODate(iso);
@@ -624,19 +600,15 @@ tailwind.config = {
   function diffDaysISO(isoA, isoB) {
     const a = parseISODate(isoA);
     const b = parseISODate(isoB);
-    const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
-    const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
-    return Math.round((utcA - utcB) / 86400000);
+    return Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000);
   }
   function formatReadableDate(iso) {
-    const dt = parseISODate(iso);
-    return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    return parseISODate(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   }
   function getMondayISO(iso) {
     const dt = parseISODate(iso);
-    const dow = dt.getDay(); // 0=Sun..6=Sat
-    const shift = dow === 0 ? -6 : 1 - dow;
-    dt.setDate(dt.getDate() + shift);
+    const dow = dt.getDay();
+    dt.setDate(dt.getDate() + (dow === 0 ? -6 : 1 - dow));
     return formatISODate(dt);
   }
 
@@ -649,8 +621,8 @@ tailwind.config = {
     calMonthISO: todayISO().slice(0, 7) + '-01',
     activeWorkout: 'A',
     unit: 'lb',
-    days: {},       // legacy numeric keys preserved for backward compatibility
-    daysByDate: {}, // canonical YYYY-MM-DD map
+    days: {},
+    daysByDate: {},
     weights: []
   };
 
@@ -664,23 +636,14 @@ tailwind.config = {
         daysByDate: parsed.daysByDate || {},
         weights: Array.isArray(parsed.weights) ? parsed.weights : []
       });
-      if (!merged.planStartDate || !/^\d{4}-\d{2}-\d{2}$/.test(merged.planStartDate)) {
-        merged.planStartDate = todayISO();
-      }
-      if (!merged.selectedDate || !/^\d{4}-\d{2}-\d{2}$/.test(merged.selectedDate)) {
-        merged.selectedDate = todayISO();
-      }
-      if (!merged.calMonthISO || !/^\d{4}-\d{2}-\d{2}$/.test(merged.calMonthISO)) {
-        merged.calMonthISO = merged.selectedDate.slice(0, 7) + '-01';
-      }
-      // One-time safe migration of legacy Day 1..28 check-offs into YYYY-MM-DD keys
+      if (!merged.planStartDate || !/^\d{4}-\d{2}-\d{2}$/.test(merged.planStartDate)) merged.planStartDate = todayISO();
+      if (!merged.selectedDate || !/^\d{4}-\d{2}-\d{2}$/.test(merged.selectedDate)) merged.selectedDate = todayISO();
+      if (!merged.calMonthISO || !/^\d{4}-\d{2}-\d{2}$/.test(merged.calMonthISO)) merged.calMonthISO = merged.selectedDate.slice(0, 7) + '-01';
       Object.keys(merged.days).forEach(k => {
         const n = Number(k);
         if (Number.isInteger(n) && n >= 1 && n <= 28) {
           const iso = addDaysISO(merged.planStartDate, n - 1);
-          if (!merged.daysByDate[iso]) {
-            merged.daysByDate[iso] = structuredClone(merged.days[k]);
-          }
+          if (!merged.daysByDate[iso]) merged.daysByDate[iso] = structuredClone(merged.days[k]);
         }
       });
       return merged;
@@ -690,6 +653,8 @@ tailwind.config = {
   }
 
   let state = loadState();
+  let lastKnownTodayISO = todayISO();
+
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
@@ -701,20 +666,43 @@ tailwind.config = {
     return state.daysByDate[iso];
   }
 
-  // Maps any real YYYY-MM-DD date to its plan info
+  function updateHeaderChip() {
+    const t = parseISODate(todayISO());
+    document.getElementById('header-today-chip').textContent = t.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  function checkDayRollover() {
+    const nowToday = todayISO();
+    if (nowToday !== lastKnownTodayISO) {
+      const prevToday = lastKnownTodayISO;
+      lastKnownTodayISO = nowToday;
+      updateHeaderChip();
+      const wDateInput = document.getElementById('w-date');
+      if (wDateInput && (!wDateInput.value || wDateInput.value === prevToday)) {
+        wDateInput.value = nowToday;
+      }
+      if (state.selectedDate === prevToday) {
+        state.selectedDate = nowToday;
+        state.calMonthISO = nowToday.slice(0, 7) + '-01';
+        state.activeWorkout = getPlanInfoForDate(nowToday).workoutKey;
+        saveState();
+        showToast('New day — rolled over to today');
+      }
+      renderTodayView();
+      if (state.activeTab === 'workout') renderWorkoutView();
+    }
+  }
+
   function getPlanInfoForDate(iso) {
     const offset = diffDaysISO(iso, state.planStartDate);
     const dt = parseISODate(iso);
-    const dowMon = dt.getDay() === 0 ? 6 : dt.getDay() - 1; // 0=Mon..6=Sun
+    const dowMon = dt.getDay() === 0 ? 6 : dt.getDay() - 1;
     const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     if (offset < 0) {
       const daysUntil = Math.abs(offset);
       return {
-        iso,
-        phase: 'pre',
-        planDay: null,
-        week: 0,
+        iso, phase: 'pre', planDay: null, week: 0,
         badge: `Pre-Plan · Starts in ${daysUntil}d`,
         dayLabel: dayNames[dowMon],
         title: `${formatReadableDate(iso)} — Pre-Plan Prep`,
@@ -732,7 +720,7 @@ tailwind.config = {
           { id: 'plate', text: 'Notice balanced plate proportions without stress' }
         ],
         weekTitle: 'Before your start date:',
-        weekDesc: 'Take it easy—use the calendar Month view if you want to shift your Plan Start Date.'
+        weekDesc: 'Take it easy—use Month view anytime to adjust your Plan Start Date.'
       };
     }
 
@@ -740,33 +728,23 @@ tailwind.config = {
       const info = SCHEDULE[offset];
       const wm = WEEK_META[info.week];
       return {
-        ...info,
-        iso,
-        phase: 'ramp',
-        planDay: offset + 1,
+        ...info, iso, phase: 'ramp', planDay: offset + 1,
         badge: `${wm.badge} · Day ${offset + 1}/28`,
         title: `${formatReadableDate(iso)} — ${info.title.replace(/^Day \d+ — /, '')}`,
-        weekTitle: wm.title,
-        weekDesc: wm.desc
+        weekTitle: wm.title, weekDesc: wm.desc
       };
     }
 
-    // Ongoing sustainable cadence (Week 5+)
     const cycleWeek = Math.floor(offset / 7) + 1;
-    const isA = dowMon === 0 || dowMon === 4;
-    const isB = dowMon === 2;
     let workoutKey = 'R';
     let activityTitle = 'NEAT & Recovery Walk';
     let activityDesc = 'Fake commute, pacing on calls, or stroller walk.';
-    if (isA) { workoutKey = 'A'; activityTitle = 'Full-Body A (20–30 min)'; activityDesc = 'Short superset blocks at home; pause anytime.'; }
-    else if (isB) { workoutKey = 'B'; activityTitle = 'Full-Body B (20–30 min)'; activityDesc = 'Short superset blocks at home; even 1 block counts.'; }
+    if (dowMon === 0 || dowMon === 4) { workoutKey = 'A'; activityTitle = 'Full-Body A (20–30 min)'; activityDesc = 'Short superset blocks at home; pause anytime.'; }
+    else if (dowMon === 2) { workoutKey = 'B'; activityTitle = 'Full-Body B (20–30 min)'; activityDesc = 'Short superset blocks at home; even 1 block counts.'; }
 
-    const isDietBreak = (cycleWeek % 10 === 0); // planned maintenance break cadence
+    const isDietBreak = (cycleWeek % 10 === 0);
     return {
-      iso,
-      phase: 'ongoing',
-      planDay: offset + 1,
-      week: cycleWeek,
+      iso, phase: 'ongoing', planDay: offset + 1, week: cycleWeek,
       badge: isDietBreak ? `Week ${cycleWeek} · Maintenance Break` : `Week ${cycleWeek} · Ongoing Cadence`,
       dayLabel: dayNames[dowMon],
       title: `${formatReadableDate(iso)} — ${workoutKey === 'R' ? 'Active Recovery & Steps' : 'Strength Day (' + workoutKey + ')'}`,
@@ -774,9 +752,7 @@ tailwind.config = {
         ? 'Planned maintenance break: eat at maintenance to recharge and practice keeping weight steady.'
         : 'Keep protein, desk walks, and 2–3 short lifts anchored. Aim for 0.5–1% weekly trend when cutting.',
       stepGoal: '+2,000 steps/day',
-      workoutKey,
-      activityTitle,
-      activityDesc,
+      workoutKey, activityTitle, activityDesc,
       habits: [
         { id: 'water', text: 'Full water bottle kept at desk & refilled' },
         { id: 'move', text: 'Desk-anchored walk (+2,000 steps/day over baseline)' },
@@ -802,7 +778,7 @@ tailwind.config = {
     window._toastTimer = setTimeout(() => {
       el.classList.remove('opacity-100');
       el.classList.add('opacity-0');
-    }, 1800);
+    }, 1900);
   }
 
   let pendingConfirmAction = null;
@@ -826,11 +802,9 @@ tailwind.config = {
   function switchTab(tab) {
     state.activeTab = tab;
     saveState();
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    document.querySelectorAll('.nav-tab').forEach(btn => {
       const active = btn.dataset.tab === tab;
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
-      btn.classList.toggle('text-slate-200', !active);
-      btn.classList.toggle('hover:text-white', !active);
     });
     document.getElementById('view-today').classList.toggle('hidden', tab !== 'today');
     document.getElementById('view-workout').classList.toggle('hidden', tab !== 'workout');
@@ -839,7 +813,7 @@ tailwind.config = {
     if (tab === 'weight') renderWeightView();
     lucide.createIcons();
   }
-  document.querySelectorAll('.tab-btn').forEach(btn => {
+  document.querySelectorAll('.nav-tab').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
@@ -858,10 +832,16 @@ tailwind.config = {
   function renderCalendar() {
     const today = todayISO();
     const calAnchor = parseISODate(state.calMonthISO);
-    const monthLabel = calAnchor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-    document.getElementById('cal-month-label').textContent = monthLabel;
+    document.getElementById('cal-month-label').textContent = calAnchor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
-    // 7-day real week strip centered on selectedDate's Monday
+    // Make Today button prominent when browsing another date
+    const todayBtn = document.getElementById('btn-jump-today');
+    if (state.selectedDate !== today) {
+      todayBtn.className = 'min-h-[44px] px-4 rounded-2xl bg-pulse-600 hover:bg-pulse-500 text-white text-sm font-semibold transition shadow-md shadow-pulse-600/25';
+    } else {
+      todayBtn.className = 'min-h-[44px] px-4 rounded-2xl bg-pulse-50 border border-pulse-600/35 text-pulse-400 text-sm font-semibold transition';
+    }
+
     const mondayISO = getMondayISO(state.selectedDate);
     const weekStrip = document.getElementById('week-strip');
     weekStrip.innerHTML = '';
@@ -879,21 +859,23 @@ tailwind.config = {
       const isStrength = pInfo.workoutKey === 'A' || pInfo.workoutKey === 'B';
 
       let dotClass = 'bg-transparent';
-      if (ds.survival) dotClass = 'bg-amberwarm-600';
-      else if (total > 0 && done >= total) dotClass = 'bg-emerald-600';
-      else if (done > 0) dotClass = 'bg-emerald-600/50';
+      if (ds.survival) dotClass = 'bg-amber-400';
+      else if (total > 0 && done >= total) dotClass = 'bg-emerald-400';
+      else if (done > 0) dotClass = 'bg-emerald-400/60';
       else if (isStrength) dotClass = 'bg-pulse-600';
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `day-pill relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition hover:border-zinc-400 ${
-        isSelected ? 'border-navy-900 bg-navy-900 text-white' : 'border-zinc-200/80 bg-canvas text-zinc-800'
-      } ${isToday && !isSelected ? 'ring-2 ring-pulse-600 ring-offset-1' : ''}`;
+      btn.className = `min-h-[58px] rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition ${
+        isSelected
+          ? 'bg-pulse-600 border-pulse-500 text-white shadow-md shadow-pulse-600/20'
+          : 'bg-navy-700/75 border-navy-line/70 text-slate-200 hover:bg-navy-600'
+      } ${isToday && !isSelected ? 'ring-2 ring-pulse-600' : ''}`;
       btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       btn.innerHTML = `
-        <span class="pill-sub text-[10px] font-medium uppercase ${isSelected ? 'text-white/75' : 'text-sub'}">${pInfo.dayLabel}</span>
-        <span class="text-sm font-semibold tabular-nums leading-tight">${dt.getDate()}</span>
-        <span class="w-1.5 h-1.5 rounded-full mt-1 ${dotClass}"></span>
+        <span class="text-[10px] font-semibold uppercase ${isSelected ? 'text-white/85' : 'text-slate-400'}">${pInfo.dayLabel}</span>
+        <span class="text-base font-bold tabular-nums leading-tight">${dt.getDate()}</span>
+        <span class="w-1.5 h-1.5 rounded-full ${isSelected && dotClass === 'bg-pulse-600' ? 'bg-white' : dotClass}"></span>
       `;
       btn.addEventListener('click', () => {
         state.selectedDate = iso;
@@ -905,7 +887,6 @@ tailwind.config = {
       weekStrip.appendChild(btn);
     }
 
-    // Expandable Month Grid
     const monthPanel = document.getElementById('month-calendar-panel');
     const toggleBtn = document.getElementById('btn-toggle-month');
     monthPanel.classList.toggle('hidden', !state.monthViewExpanded);
@@ -916,14 +897,14 @@ tailwind.config = {
       const year = calAnchor.getFullYear();
       const month = calAnchor.getMonth();
       const firstOfMonth = new Date(year, month, 1);
-      const startDow = firstOfMonth.getDay() === 0 ? 6 : firstOfMonth.getDay() - 1; // 0=Mon..6=Sun
+      const startDow = firstOfMonth.getDay() === 0 ? 6 : firstOfMonth.getDay() - 1;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const grid = document.getElementById('month-grid');
       grid.innerHTML = '';
 
       for (let pad = 0; pad < startDow; pad++) {
         const empty = document.createElement('div');
-        empty.className = 'h-10';
+        empty.className = 'h-11';
         grid.appendChild(empty);
       }
       for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
@@ -936,21 +917,21 @@ tailwind.config = {
         const isStrength = pInfo.workoutKey === 'A' || pInfo.workoutKey === 'B';
 
         let dotClass = 'bg-transparent';
-        if (ds.survival) dotClass = 'bg-amberwarm-600';
-        else if (total > 0 && done >= total) dotClass = 'bg-emerald-600';
+        if (ds.survival) dotClass = 'bg-amber-400';
+        else if (total > 0 && done >= total) dotClass = 'bg-emerald-400';
         else if (isStrength) dotClass = 'bg-pulse-600';
-        else if (done > 0) dotClass = 'bg-emerald-600/50';
+        else if (done > 0) dotClass = 'bg-emerald-400/60';
 
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = `h-10 rounded-xl flex flex-col items-center justify-center text-xs font-medium tabular-nums transition ${
+        cell.className = `h-11 rounded-xl flex flex-col items-center justify-center text-sm font-semibold tabular-nums transition ${
           isSelected
-            ? 'bg-navy-900 text-white'
+            ? 'bg-pulse-600 text-white shadow-sm'
             : pInfo.phase === 'pre'
-              ? 'text-zinc-400 hover:bg-muted'
-              : 'text-zinc-800 hover:bg-muted'
+              ? 'text-slate-500 hover:bg-navy-700'
+              : 'text-slate-200 hover:bg-navy-700'
         } ${isToday && !isSelected ? 'ring-2 ring-pulse-600' : ''}`;
-        cell.innerHTML = `<span>${dayNum}</span><span class="w-1.5 h-1.5 rounded-full mt-0.5 ${dotClass}"></span>`;
+        cell.innerHTML = `<span>${dayNum}</span><span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected && dotClass === 'bg-pulse-600' ? 'bg-white' : dotClass}"></span>`;
         cell.addEventListener('click', () => {
           state.selectedDate = iso;
           state.activeWorkout = pInfo.workoutKey;
@@ -966,26 +947,24 @@ tailwind.config = {
   }
 
   function renderTodayView() {
+    updateHeaderChip();
     const activeDaysInWeek = renderCalendar();
     const dayInfo = getPlanInfoForDate(state.selectedDate);
     const ds = getDayStateByDate(state.selectedDate);
 
-    // Hero styling & Survival toggle
     const hero = document.getElementById('day-hero');
     const survivalBtn = document.getElementById('btn-survival');
     const banner = document.getElementById('survival-banner');
     if (ds.survival) {
-      hero.classList.add('border-amberwarm-600/40', 'bg-amberwarm-50/40');
-      hero.classList.remove('border-zinc-200/70', 'bg-surface');
+      hero.className = 'rounded-3xl p-5 border transition-colors bg-navy-800 border-amber-400/45 shadow-lg space-y-4';
       survivalBtn.setAttribute('aria-pressed', 'true');
-      survivalBtn.className = 'shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-amberwarm-600 bg-amberwarm-600 text-white text-sm font-medium transition cursor-pointer shadow-sm';
+      survivalBtn.className = 'shrink-0 min-h-[48px] px-4 rounded-2xl border border-amber-400 bg-amber-500 text-navy-950 text-sm font-bold transition inline-flex items-center justify-center gap-2 cursor-pointer shadow-md';
       document.getElementById('survival-label').textContent = 'Survival Mode On';
       banner.classList.remove('hidden');
     } else {
-      hero.classList.remove('border-amberwarm-600/40', 'bg-amberwarm-50/40');
-      hero.classList.add('border-zinc-200/70', 'bg-surface');
+      hero.className = 'rounded-3xl p-5 border transition-colors bg-navy-800 border-navy-line/80 shadow-lg space-y-4';
       survivalBtn.setAttribute('aria-pressed', 'false');
-      survivalBtn.className = 'shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-canvas text-zinc-800 hover:bg-amberwarm-50 hover:border-amberwarm-600/40 text-sm font-medium transition cursor-pointer';
+      survivalBtn.className = 'shrink-0 min-h-[48px] px-4 rounded-2xl border border-navy-line bg-navy-700 hover:bg-navy-600 hover:border-amber-400/50 text-slate-100 text-sm font-semibold transition inline-flex items-center justify-center gap-2 cursor-pointer';
       document.getElementById('survival-label').textContent = 'Rough-Sleep Mode';
       banner.classList.add('hidden');
     }
@@ -996,26 +975,23 @@ tailwind.config = {
       ? 'Today is about recovery, steady blood sugar, and protecting your energy.'
       : dayInfo.subtitle;
 
-    // Progress
     const { done, total } = getDateCompletionCount(state.selectedDate);
     document.getElementById('day-progress-badge').textContent = `${done} of ${total} done`;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     const bar = document.getElementById('day-progress-bar');
     bar.style.width = `${pct}%`;
-    bar.className = `h-full rounded-full transition-all duration-300 ${ds.survival ? 'bg-amberwarm-600' : 'bg-sage-600'}`;
+    bar.className = `h-full rounded-full transition-all duration-300 ${ds.survival ? 'bg-amber-400' : 'bg-pulse-600'}`;
 
-    // Badges
     document.getElementById('step-goal-badge').textContent = ds.survival ? 'Gentle / rest' : dayInfo.stepGoal;
     const nBadge = document.getElementById('nutrition-mode-badge');
     if (ds.survival) {
       nBadge.textContent = 'Maintenance';
-      nBadge.className = 'text-xs font-medium text-amberwarm-700 bg-amberwarm-50 px-2 py-0.5 rounded-full';
+      nBadge.className = 'text-xs font-semibold text-amber-300 bg-amber-500/15 border border-amber-400/35 px-2.5 py-1 rounded-full';
     } else {
       nBadge.textContent = '80/20 Flex';
-      nBadge.className = 'text-xs font-medium text-sage-700 bg-sage-50 px-2 py-0.5 rounded-full';
+      nBadge.className = 'text-xs font-semibold text-pulse-400 bg-pulse-50 border border-pulse-600/25 px-2.5 py-1 rounded-full';
     }
 
-    // Checklists
     const renderCheckGroup = (elId, items) => {
       const container = document.getElementById(elId);
       container.innerHTML = '';
@@ -1027,10 +1003,10 @@ tailwind.config = {
             ? 'Eat at maintenance — no steep deficit today'
             : item.text;
         const row = document.createElement('label');
-        row.className = 'check-row flex items-start gap-3 py-2.5 cursor-pointer select-none';
+        row.className = 'check-row flex items-center gap-3.5 min-h-[50px] py-2 cursor-pointer select-none';
         row.innerHTML = `
-          <input type="checkbox" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-orange-600 shrink-0 cursor-pointer">
-          <span class="text-sm leading-snug text-zinc-800">${labelText}</span>
+          <input type="checkbox" ${checked ? 'checked' : ''} class="w-5 h-5 rounded shrink-0 cursor-pointer">
+          <span class="text-sm leading-snug text-slate-200">${labelText}</span>
         `;
         row.querySelector('input').addEventListener('change', (e) => {
           ds.checks[item.id] = e.target.checked;
@@ -1043,22 +1019,22 @@ tailwind.config = {
     renderCheckGroup('checklist-habits', dayInfo.habits);
     renderCheckGroup('checklist-nutrition', dayInfo.nutrition);
 
-    // Activity card
     const iconWrap = document.getElementById('today-activity-icon-wrap');
+    const openBtn = document.getElementById('btn-open-workout');
     if (ds.survival) {
-      iconWrap.className = 'w-10 h-10 rounded-xl bg-amberwarm-50 text-amberwarm-700 flex items-center justify-center shrink-0';
-      iconWrap.innerHTML = '<i data-lucide="moon" class="w-5 h-5"></i>';
+      iconWrap.className = 'w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0';
+      iconWrap.innerHTML = '<i data-lucide="moon" class="w-6 h-6"></i>';
       document.getElementById('today-activity-label').textContent = 'Survival Mode Swap';
       document.getElementById('today-activity-title').textContent = 'Gentle Walk or Rest Day';
       document.getElementById('today-activity-desc').textContent = 'Skip intense lifting today. Rest, stretch lightly, or take a slow stroller loop.';
-      document.getElementById('btn-open-workout').querySelector('span').textContent = 'Open Recovery';
+      openBtn.querySelector('span').textContent = 'Open Recovery';
     } else {
-      iconWrap.className = 'w-10 h-10 rounded-xl bg-sage-50 text-sage-700 flex items-center justify-center shrink-0';
-      iconWrap.innerHTML = `<i data-lucide="${dayInfo.workoutKey === 'R' ? 'sun' : 'dumbbell'}" class="w-5 h-5"></i>`;
+      iconWrap.className = 'w-12 h-12 rounded-2xl bg-pulse-50 border border-pulse-600/25 text-pulse-400 flex items-center justify-center shrink-0';
+      iconWrap.innerHTML = `<i data-lucide="${dayInfo.workoutKey === 'R' ? 'sun' : 'dumbbell'}" class="w-6 h-6"></i>`;
       document.getElementById('today-activity-label').textContent = ds.workoutDone ? "Today's Movement · Completed" : "Today's Movement";
       document.getElementById('today-activity-title').textContent = dayInfo.activityTitle;
       document.getElementById('today-activity-desc').textContent = dayInfo.activityDesc;
-      document.getElementById('btn-open-workout').querySelector('span').textContent = dayInfo.workoutKey === 'R' ? 'View Mobility' : 'Open Workout';
+      openBtn.querySelector('span').textContent = dayInfo.workoutKey === 'R' ? 'View Mobility' : 'Open Workout';
     }
 
     document.getElementById('week-focus-title').textContent = dayInfo.weekTitle;
@@ -1080,7 +1056,6 @@ tailwind.config = {
     saveState();
     renderTodayView();
   });
-
   document.getElementById('btn-next-period').addEventListener('click', () => {
     if (state.monthViewExpanded) {
       const dt = parseISODate(state.calMonthISO);
@@ -1094,7 +1069,6 @@ tailwind.config = {
     saveState();
     renderTodayView();
   });
-
   document.getElementById('btn-jump-today').addEventListener('click', () => {
     const t = todayISO();
     state.selectedDate = t;
@@ -1104,16 +1078,12 @@ tailwind.config = {
     renderTodayView();
     showToast('Jumped to today');
   });
-
   document.getElementById('btn-toggle-month').addEventListener('click', () => {
     state.monthViewExpanded = !state.monthViewExpanded;
-    if (state.monthViewExpanded) {
-      state.calMonthISO = state.selectedDate.slice(0, 7) + '-01';
-    }
+    if (state.monthViewExpanded) state.calMonthISO = state.selectedDate.slice(0, 7) + '-01';
     saveState();
     renderTodayView();
   });
-
   document.getElementById('plan-start-input').addEventListener('change', (e) => {
     const val = e.target.value;
     if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
@@ -1123,7 +1093,6 @@ tailwind.config = {
       showToast(`Plan start set to ${formatReadableDate(val)}`);
     }
   });
-
   document.getElementById('btn-survival').addEventListener('click', () => {
     const ds = getDayStateByDate(state.selectedDate);
     ds.survival = !ds.survival;
@@ -1138,35 +1107,19 @@ tailwind.config = {
   });
 
   // ---- WORKOUT VIEW & TIMER ----
-  let timerSeconds = 60;
-  let timerPreset = 60;
-  let timerRunning = false;
-  let timerInterval = null;
-
+  let timerSeconds = 60, timerPreset = 60, timerRunning = false, timerInterval = null;
   function formatTime(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
   }
   function updateTimerUI() {
     document.getElementById('timer-display').textContent = formatTime(timerSeconds);
-    const txt = document.getElementById('timer-toggle-text');
     const lbl = document.getElementById('timer-status-label');
-    if (timerRunning) {
-      txt.textContent = 'Pause';
-      lbl.textContent = 'Timer running — tap Pause anytime';
-    } else if (timerSeconds === 0) {
-      txt.textContent = 'Restart';
-      lbl.textContent = 'Time up — ready for your next block';
-    } else if (timerSeconds < timerPreset) {
-      txt.textContent = 'Resume';
-      lbl.textContent = 'Paused — resume when ready';
-    } else {
-      txt.textContent = 'Start';
-      lbl.textContent = 'Rest / block timer (ready)';
-    }
-    const toggleBtn = document.getElementById('btn-timer-toggle');
-    toggleBtn.innerHTML = `<i data-lucide="${timerRunning ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i><span id="timer-toggle-text">${txt.textContent}</span>`;
+    let btnLabel = 'Start';
+    if (timerRunning) { btnLabel = 'Pause'; lbl.textContent = 'Timer running — tap Pause anytime'; }
+    else if (timerSeconds === 0) { btnLabel = 'Restart'; lbl.textContent = 'Time up — ready for your next block'; }
+    else if (timerSeconds < timerPreset) { btnLabel = 'Resume'; lbl.textContent = 'Paused — resume when ready'; }
+    else { lbl.textContent = 'Rest / block timer (ready)'; }
+    document.getElementById('btn-timer-toggle').innerHTML = `<i data-lucide="${timerRunning ? 'pause' : 'play'}" class="w-4 h-4"></i><span id="timer-toggle-text">${btnLabel}</span>`;
     lucide.createIcons();
   }
   function stopTimer() {
@@ -1184,29 +1137,21 @@ tailwind.config = {
   });
   document.getElementById('btn-timer-toggle').addEventListener('click', () => {
     if (timerRunning) {
-      stopTimer();
-      updateTimerUI();
+      stopTimer(); updateTimerUI();
     } else {
       if (timerSeconds <= 0) timerSeconds = timerPreset;
-      stopTimer();
-      timerRunning = true;
-      updateTimerUI();
+      stopTimer(); timerRunning = true; updateTimerUI();
       timerInterval = setInterval(() => {
         if (timerSeconds > 0) {
           timerSeconds--;
-          if (timerSeconds === 0) {
-            stopTimer();
-            showToast('Rest complete — ready when you are');
-          }
+          if (timerSeconds === 0) { stopTimer(); showToast('Rest complete — ready when you are'); }
           updateTimerUI();
         }
       }, 1000);
     }
   });
   document.getElementById('btn-timer-reset').addEventListener('click', () => {
-    stopTimer();
-    timerSeconds = timerPreset;
-    updateTimerUI();
+    stopTimer(); timerSeconds = timerPreset; updateTimerUI();
   });
 
   function renderWorkoutView() {
@@ -1216,7 +1161,7 @@ tailwind.config = {
 
     document.querySelectorAll('.wo-tab-btn').forEach(btn => {
       const active = btn.dataset.workout === key;
-      btn.className = `wo-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition ${active ? 'bg-navy-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`;
+      btn.className = `wo-tab-btn min-h-[44px] rounded-xl text-sm font-semibold transition ${active ? 'bg-pulse-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`;
     });
 
     const container = document.getElementById('workout-blocks-container');
@@ -1224,20 +1169,20 @@ tailwind.config = {
     wo.blocks.forEach(block => {
       const done = !!ds.blocks[block.id];
       const card = document.createElement('div');
-      card.className = `bg-surface rounded-2xl p-4 border transition ${done ? 'border-sage-600/40 bg-sage-50/30' : 'border-zinc-200/70'} shadow-sm`;
+      card.className = `rounded-3xl p-5 border transition shadow-lg ${done ? 'bg-navy-800/80 border-emerald-500/40' : 'bg-navy-800 border-navy-line/80'}`;
       card.innerHTML = `
         <label class="flex items-start justify-between gap-3 cursor-pointer">
-          <div class="flex items-start gap-3 min-w-0">
-            <input type="checkbox" ${done ? 'checked' : ''} class="mt-1 w-4 h-4 rounded accent-orange-600 shrink-0 cursor-pointer">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <input type="checkbox" ${done ? 'checked' : ''} class="mt-0.5 w-5 h-5 rounded shrink-0 cursor-pointer">
             <div class="min-w-0">
-              <h3 class="text-sm font-semibold ${done ? 'line-through text-zinc-500' : 'text-zinc-900'}">${block.title}</h3>
-              <p class="text-xs text-sub mt-0.5">${block.rounds}</p>
-              <ul class="mt-2 space-y-1 text-sm ${done ? 'text-zinc-400' : 'text-zinc-700'}">
-                ${block.moves.map(m => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sage-600/60 shrink-0"></span><span>${m}</span></li>`).join('')}
+              <h3 class="text-base font-semibold ${done ? 'line-through text-slate-500' : 'text-white'}">${block.title}</h3>
+              <p class="text-xs text-slate-400 mt-0.5">${block.rounds}</p>
+              <ul class="mt-3 space-y-2 text-sm ${done ? 'text-slate-500' : 'text-slate-200'}">
+                ${block.moves.map(m => `<li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pulse-600 shrink-0"></span><span>${m}</span></li>`).join('')}
               </ul>
             </div>
           </div>
-          <span class="shrink-0 text-xs font-medium px-2 py-0.5 rounded-full ${done ? 'bg-sage-100 text-sage-700' : 'bg-muted text-sub'}">${done ? 'Done' : 'Block'}</span>
+          <span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full ${done ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-navy-700 text-slate-300 border border-navy-line'}">${done ? 'Done' : 'Block'}</span>
         </label>
       `;
       card.querySelector('input').addEventListener('change', (e) => {
@@ -1250,18 +1195,17 @@ tailwind.config = {
       container.appendChild(card);
     });
 
-    document.getElementById('wo-sync-label').textContent = `Saving progress to ${formatReadableDate(state.selectedDate)} (${wo.duration} · ${wo.equipment})`;
+    document.getElementById('wo-sync-label').textContent = `Saving to ${formatReadableDate(state.selectedDate)} (${wo.duration})`;
     const completeBtn = document.getElementById('btn-complete-day-workout');
     if (ds.workoutDone) {
-      completeBtn.textContent = "Workout Logged ✓";
-      completeBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700 transition';
+      completeBtn.textContent = 'Workout Logged ✓';
+      completeBtn.className = 'shrink-0 min-h-[48px] px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition';
     } else {
-      completeBtn.textContent = "Mark Today's Workout Done";
-      completeBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-medium hover:bg-navy-800 transition';
+      completeBtn.textContent = 'Mark Workout Done';
+      completeBtn.className = 'shrink-0 min-h-[48px] px-5 rounded-2xl bg-pulse-600 hover:bg-pulse-500 text-white text-sm font-semibold transition shadow-md shadow-pulse-600/20';
     }
     updateTimerUI();
   }
-
   document.querySelectorAll('.wo-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.activeWorkout = btn.dataset.workout;
@@ -1269,7 +1213,6 @@ tailwind.config = {
       renderWorkoutView();
     });
   });
-
   document.getElementById('btn-complete-day-workout').addEventListener('click', () => {
     const ds = getDayStateByDate(state.selectedDate);
     ds.workoutDone = !ds.workoutDone;
@@ -1285,7 +1228,7 @@ tailwind.config = {
   function renderWeightView() {
     document.querySelectorAll('.unit-btn').forEach(btn => {
       const active = btn.dataset.unit === state.unit;
-      btn.className = `unit-btn px-2.5 py-1 rounded-lg text-xs font-medium transition ${active ? 'bg-navy-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`;
+      btn.className = `unit-btn min-h-[38px] min-w-[44px] px-3 rounded-lg text-xs font-semibold transition ${active ? 'bg-pulse-600 text-white' : 'text-slate-400 hover:text-white'}`;
     });
     document.getElementById('w-unit-label').textContent = state.unit;
 
@@ -1302,27 +1245,18 @@ tailwind.config = {
       return;
     }
 
-    // 7-day rolling average by date window
     const rolling = sorted.map((entry, idx) => {
       const t = new Date(entry.date + 'T00:00:00').getTime();
-      const windowVals = sorted
-        .slice(0, idx + 1)
-        .filter(e => (t - new Date(e.date + 'T00:00:00').getTime()) <= 6 * 86400000)
-        .map(e => Number(e.value));
-      const avg = windowVals.reduce((s, v) => s + v, 0) / windowVals.length;
-      return { date: entry.date, value: Number(entry.value), avg: Number(avg.toFixed(2)) };
+      const vals = sorted.slice(0, idx + 1).filter(e => (t - new Date(e.date + 'T00:00:00').getTime()) <= 6 * 86400000).map(e => Number(e.value));
+      return { date: entry.date, value: Number(entry.value), avg: Number((vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(2)) };
     });
 
     const latest = rolling[rolling.length - 1];
-    const start = rolling[0];
-    const diff = latest.avg - start.avg;
+    const diff = latest.avg - rolling[0].avg;
     document.getElementById('stat-latest').textContent = displayVal(latest.value);
     document.getElementById('stat-avg').textContent = displayVal(latest.avg);
-    document.getElementById('stat-change').textContent = rolling.length >= 2
-      ? `${diff > 0 ? '+' : ''}${diff.toFixed(1)} ${state.unit}`
-      : '—';
+    document.getElementById('stat-change').textContent = rolling.length >= 2 ? `${diff > 0 ? '+' : ''}${diff.toFixed(1)} ${state.unit}` : '—';
 
-    // Show chart when 2+ entries
     if (rolling.length >= 2) {
       document.getElementById('chart-empty').classList.add('hidden');
       document.getElementById('chart-wrap').classList.remove('hidden');
@@ -1336,23 +1270,16 @@ tailwind.config = {
             {
               label: `Daily (${state.unit})`,
               data: rolling.map(r => r.value),
-              borderColor: 'rgba(113,113,122,0.35)',
-              backgroundColor: 'rgba(113,113,122,0.75)',
-              pointRadius: 4,
-              pointHoverRadius: 5,
-              borderWidth: 1,
-              borderDash: [4, 4],
-              tension: 0.1
+              borderColor: 'rgba(148,163,184,0.45)',
+              backgroundColor: 'rgba(148,163,184,0.85)',
+              pointRadius: 4, pointHoverRadius: 6, borderWidth: 1, borderDash: [4, 4], tension: 0.1
             },
             {
               label: `7-Day Trend (${state.unit})`,
               data: rolling.map(r => r.avg),
               borderColor: '#ff5c00',
-              backgroundColor: 'rgba(255,92,0,0.10)',
-              pointRadius: 3,
-              borderWidth: 2.5,
-              fill: true,
-              tension: 0.3
+              backgroundColor: 'rgba(255,92,0,0.16)',
+              pointRadius: 3.5, pointBackgroundColor: '#ff5c00', borderWidth: 2.5, fill: true, tension: 0.3
             }
           ]
         },
@@ -1361,11 +1288,14 @@ tailwind.config = {
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            tooltip: { mode: 'index', intersect: false }
+            tooltip: {
+              mode: 'index', intersect: false,
+              backgroundColor: '#162447', titleColor: '#f8fafc', bodyColor: '#e2e8f0', borderColor: '#24355f', borderWidth: 1
+            }
           },
           scales: {
-            x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 11 } } },
-            y: { grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { color: '#64748b', font: { size: 11 } } }
+            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+            y: { grid: { color: 'rgba(255,255,255,0.07)' }, ticks: { color: '#94a3b8', font: { size: 11 } } }
           }
         }
       });
@@ -1374,20 +1304,18 @@ tailwind.config = {
       document.getElementById('chart-wrap').classList.add('hidden');
     }
 
-    // Entries list (newest first)
-    const entriesCard = document.getElementById('entries-card');
-    entriesCard.classList.remove('hidden');
+    document.getElementById('entries-card').classList.remove('hidden');
     const list = document.getElementById('entries-list');
     list.innerHTML = '';
     [...sorted].reverse().forEach(entry => {
       const row = document.createElement('div');
-      row.className = 'flex items-center justify-between py-2 text-sm';
+      row.className = 'flex items-center justify-between min-h-[48px] py-2 text-sm';
       row.innerHTML = `
         <div class="flex items-center gap-3 tabular-nums">
-          <span class="text-sub text-xs w-20">${entry.date}</span>
-          <span class="font-medium">${displayVal(entry.value)}</span>
+          <span class="text-slate-400 text-xs w-24">${entry.date}</span>
+          <span class="font-semibold text-white">${displayVal(entry.value)}</span>
         </div>
-        <button type="button" class="text-xs text-sub hover:text-red-600 transition px-2 py-1 rounded-lg hover:bg-red-50">Remove</button>
+        <button type="button" class="min-h-[38px] px-3 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">Remove</button>
       `;
       row.querySelector('button').addEventListener('click', () => {
         state.weights = state.weights.filter(w => w.date !== entry.date);
@@ -1422,12 +1350,9 @@ tailwind.config = {
       return;
     }
     err.classList.add('hidden');
-    const existingIdx = state.weights.findIndex(w => w.date === dateVal);
-    if (existingIdx >= 0) {
-      state.weights[existingIdx].value = rawVal;
-    } else {
-      state.weights.push({ date: dateVal, value: rawVal });
-    }
+    const idx = state.weights.findIndex(w => w.date === dateVal);
+    if (idx >= 0) state.weights[idx].value = rawVal;
+    else state.weights.push({ date: dateVal, value: rawVal });
     document.getElementById('w-value').value = '';
     saveState();
     renderWeightView();
@@ -1435,7 +1360,7 @@ tailwind.config = {
   });
 
   document.getElementById('btn-clear-weights').addEventListener('click', () => {
-    openConfirm('Clear all weigh-ins?', 'This removes every logged weight entry from this browser.', () => {
+    openConfirm('Clear all weigh-ins?', 'This removes every logged weight entry from this device.', () => {
       state.weights = [];
       saveState();
       renderWeightView();
@@ -1444,7 +1369,7 @@ tailwind.config = {
   });
 
   document.getElementById('btn-reset-progress').addEventListener('click', () => {
-    openConfirm('Reset daily check-offs?', 'This clears your 28-day habit checks, workout blocks, and Survival Mode toggles. Weight check-ins will stay intact.', () => {
+    openConfirm('Reset daily check-offs?', 'This clears your habit checks, workout blocks, and Survival Mode toggles. Weight check-ins stay intact.', () => {
       state.days = {}; state.daysByDate = {};
       saveState();
       renderTodayView();
@@ -1457,8 +1382,7 @@ tailwind.config = {
   function registerPWA() {
     try {
       const isSecureHost = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-      const isTopWindow = window.self === window.top;
-      if ('serviceWorker' in navigator && isSecureHost && isTopWindow) {
+      if ('serviceWorker' in navigator && isSecureHost && window.self === window.top) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
@@ -1466,9 +1390,18 @@ tailwind.config = {
     } catch (e) {}
   }
 
+  // Automatic Day Rollover listeners
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkDayRollover();
+  });
+  window.addEventListener('focus', checkDayRollover);
+  setInterval(checkDayRollover, 60000);
+
   // Init
+  updateHeaderChip();
   renderTodayView();
   switchTab(state.activeTab || 'today');
+  checkDayRollover();
   registerPWA();
 })();
 </script>
