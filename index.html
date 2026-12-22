@@ -78,28 +78,52 @@ tailwind.config = {
   <!-- ==================== TODAY VIEW ==================== -->
   <section id="view-today" class="space-y-4">
 
-    <!-- Week Selector + Day Strip -->
+    <!-- Real Calendar: Week Strip + Expandable Month Grid -->
     <div class="bg-surface rounded-2xl p-4 border border-zinc-200/70 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-1.5" role="group" aria-label="Select week">
-          <button type="button" data-week="1" class="week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Wk 1</button>
-          <button type="button" data-week="2" class="week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Wk 2</button>
-          <button type="button" data-week="3" class="week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Wk 3</button>
-          <button type="button" data-week="4" class="week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Wk 4</button>
-        </div>
-        <div class="flex items-center gap-1">
-          <button type="button" id="btn-prev-day" class="p-1.5 rounded-lg hover:bg-muted text-zinc-600 transition" aria-label="Previous day">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-prev-period" class="p-1.5 rounded-lg hover:bg-muted text-zinc-600 transition" aria-label="Previous month or week">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
-          <span id="week-summary-pill" class="text-xs font-medium text-sub tabular-nums px-1">Day 1 / 28</span>
-          <button type="button" id="btn-next-day" class="p-1.5 rounded-lg hover:bg-muted text-zinc-600 transition" aria-label="Next day">
+          <h2 id="cal-month-label" class="text-sm font-semibold tracking-tight tabular-nums min-w-[116px] text-center">December 2026</h2>
+          <button type="button" id="btn-next-period" class="p-1.5 rounded-lg hover:bg-muted text-zinc-600 transition" aria-label="Next month or week">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-jump-today" class="px-2.5 py-1.5 rounded-lg bg-pulse-50 text-pulse-700 hover:bg-pulse-100 text-xs font-semibold transition">Today</button>
+          <button type="button" id="btn-toggle-month" aria-expanded="false" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-muted text-zinc-700 hover:bg-zinc-200/70 text-xs font-medium transition">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <span id="toggle-month-label">Month</span>
           </button>
         </div>
       </div>
 
-      <!-- 7 Day Pills -->
-      <div id="day-strip" class="grid grid-cols-7 gap-1.5"></div>
+      <!-- Compact 7-Day Real Week Strip -->
+      <div id="week-strip" class="grid grid-cols-7 gap-1.5"></div>
+
+      <!-- Expandable Full Month Calendar Grid -->
+      <div id="month-calendar-panel" class="hidden pt-2 border-t border-zinc-100 space-y-2.5">
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-sub uppercase">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div id="month-grid" class="grid grid-cols-7 gap-1"></div>
+
+        <!-- Legend + Plan Start Date Control -->
+        <div class="pt-2 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-sub">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pulse-600"></span>Strength</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Done</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amberwarm-600"></span>Survival</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full ring-2 ring-pulse-600"></span>Today</span>
+          </div>
+          <label class="inline-flex items-center gap-2 shrink-0">
+            <span class="font-medium text-zinc-700">Plan start:</span>
+            <input type="date" id="plan-start-input" class="px-2 py-1 rounded-lg border border-zinc-200 bg-canvas text-xs text-zinc-800 focus:outline-none focus:ring-2 focus:ring-pulse-600/30">
+          </label>
+        </div>
+      </div>
     </div>
 
     <!-- Day Header + Survival Mode Toggle -->
@@ -577,13 +601,57 @@ tailwind.config = {
 
   const SCHEDULE = buildSchedule();
 
+  function todayISO() {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+  }
+  function parseISODate(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function formatISODate(dt) {
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  function addDaysISO(iso, delta) {
+    const dt = parseISODate(iso);
+    dt.setDate(dt.getDate() + delta);
+    return formatISODate(dt);
+  }
+  function diffDaysISO(isoA, isoB) {
+    const a = parseISODate(isoA);
+    const b = parseISODate(isoB);
+    const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((utcA - utcB) / 86400000);
+  }
+  function formatReadableDate(iso) {
+    const dt = parseISODate(iso);
+    return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function getMondayISO(iso) {
+    const dt = parseISODate(iso);
+    const dow = dt.getDay(); // 0=Sun..6=Sat
+    const shift = dow === 0 ? -6 : 1 - dow;
+    dt.setDate(dt.getDate() + shift);
+    return formatISODate(dt);
+  }
+
   const defaultState = {
     activeTab: 'today',
     selectedDay: 1,
+    selectedDate: todayISO(),
+    planStartDate: todayISO(),
+    monthViewExpanded: false,
+    calMonthISO: todayISO().slice(0, 7) + '-01',
     activeWorkout: 'A',
     unit: 'lb',
-    days: {}, // { "1": { survival: false, checks: { water: true, ... }, blocks: { A1: true }, workoutDone: false } }
-    weights: [] // [{ date: 'YYYY-MM-DD', value: 185.4 }]
+    days: {},       // legacy numeric keys preserved for backward compatibility
+    daysByDate: {}, // canonical YYYY-MM-DD map
+    weights: []
   };
 
   function loadState() {
@@ -591,10 +659,31 @@ tailwind.config = {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultState);
       const parsed = JSON.parse(raw);
-      return Object.assign(structuredClone(defaultState), parsed, {
+      const merged = Object.assign(structuredClone(defaultState), parsed, {
         days: parsed.days || {},
+        daysByDate: parsed.daysByDate || {},
         weights: Array.isArray(parsed.weights) ? parsed.weights : []
       });
+      if (!merged.planStartDate || !/^\d{4}-\d{2}-\d{2}$/.test(merged.planStartDate)) {
+        merged.planStartDate = todayISO();
+      }
+      if (!merged.selectedDate || !/^\d{4}-\d{2}-\d{2}$/.test(merged.selectedDate)) {
+        merged.selectedDate = todayISO();
+      }
+      if (!merged.calMonthISO || !/^\d{4}-\d{2}-\d{2}$/.test(merged.calMonthISO)) {
+        merged.calMonthISO = merged.selectedDate.slice(0, 7) + '-01';
+      }
+      // One-time safe migration of legacy Day 1..28 check-offs into YYYY-MM-DD keys
+      Object.keys(merged.days).forEach(k => {
+        const n = Number(k);
+        if (Number.isInteger(n) && n >= 1 && n <= 28) {
+          const iso = addDaysISO(merged.planStartDate, n - 1);
+          if (!merged.daysByDate[iso]) {
+            merged.daysByDate[iso] = structuredClone(merged.days[k]);
+          }
+        }
+      });
+      return merged;
     } catch (e) {
       return structuredClone(defaultState);
     }
@@ -605,12 +694,103 @@ tailwind.config = {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
-  function getDayState(dayNum) {
-    const key = String(dayNum);
-    if (!state.days[key]) {
-      state.days[key] = { survival: false, checks: {}, blocks: {}, workoutDone: false };
+  function getDayStateByDate(iso) {
+    if (!state.daysByDate[iso]) {
+      state.daysByDate[iso] = { survival: false, checks: {}, blocks: {}, workoutDone: false };
     }
-    return state.days[key];
+    return state.daysByDate[iso];
+  }
+
+  // Maps any real YYYY-MM-DD date to its plan info
+  function getPlanInfoForDate(iso) {
+    const offset = diffDaysISO(iso, state.planStartDate);
+    const dt = parseISODate(iso);
+    const dowMon = dt.getDay() === 0 ? 6 : dt.getDay() - 1; // 0=Mon..6=Sun
+    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    if (offset < 0) {
+      const daysUntil = Math.abs(offset);
+      return {
+        iso,
+        phase: 'pre',
+        planDay: null,
+        week: 0,
+        badge: `Pre-Plan · Starts in ${daysUntil}d`,
+        dayLabel: dayNames[dowMon],
+        title: `${formatReadableDate(iso)} — Pre-Plan Prep`,
+        subtitle: `Your 4-week plan starts ${formatReadableDate(state.planStartDate)}. Optional light walk & hydration today.`,
+        stepGoal: 'Optional baseline',
+        workoutKey: 'R',
+        activityTitle: 'Optional Easy Walk & Prep',
+        activityDesc: 'Put water at your desk and move snacks out of sight before Day 1.',
+        habits: [
+          { id: 'water', text: 'Full water bottle kept at desk & refilled' },
+          { id: 'move', text: 'Optional 10 min easy desk or stroller walk' }
+        ],
+        nutrition: [
+          { id: 'protein', text: 'Simple protein anchor at 1–2 meals' },
+          { id: 'plate', text: 'Notice balanced plate proportions without stress' }
+        ],
+        weekTitle: 'Before your start date:',
+        weekDesc: 'Take it easy—use the calendar Month view if you want to shift your Plan Start Date.'
+      };
+    }
+
+    if (offset < 28) {
+      const info = SCHEDULE[offset];
+      const wm = WEEK_META[info.week];
+      return {
+        ...info,
+        iso,
+        phase: 'ramp',
+        planDay: offset + 1,
+        badge: `${wm.badge} · Day ${offset + 1}/28`,
+        title: `${formatReadableDate(iso)} — ${info.title.replace(/^Day \d+ — /, '')}`,
+        weekTitle: wm.title,
+        weekDesc: wm.desc
+      };
+    }
+
+    // Ongoing sustainable cadence (Week 5+)
+    const cycleWeek = Math.floor(offset / 7) + 1;
+    const isA = dowMon === 0 || dowMon === 4;
+    const isB = dowMon === 2;
+    let workoutKey = 'R';
+    let activityTitle = 'NEAT & Recovery Walk';
+    let activityDesc = 'Fake commute, pacing on calls, or stroller walk.';
+    if (isA) { workoutKey = 'A'; activityTitle = 'Full-Body A (20–30 min)'; activityDesc = 'Short superset blocks at home; pause anytime.'; }
+    else if (isB) { workoutKey = 'B'; activityTitle = 'Full-Body B (20–30 min)'; activityDesc = 'Short superset blocks at home; even 1 block counts.'; }
+
+    const isDietBreak = (cycleWeek % 10 === 0); // planned maintenance break cadence
+    return {
+      iso,
+      phase: 'ongoing',
+      planDay: offset + 1,
+      week: cycleWeek,
+      badge: isDietBreak ? `Week ${cycleWeek} · Maintenance Break` : `Week ${cycleWeek} · Ongoing Cadence`,
+      dayLabel: dayNames[dowMon],
+      title: `${formatReadableDate(iso)} — ${workoutKey === 'R' ? 'Active Recovery & Steps' : 'Strength Day (' + workoutKey + ')'}`,
+      subtitle: isDietBreak
+        ? 'Planned maintenance break: eat at maintenance to recharge and practice keeping weight steady.'
+        : 'Keep protein, desk walks, and 2–3 short lifts anchored. Aim for 0.5–1% weekly trend when cutting.',
+      stepGoal: '+2,000 steps/day',
+      workoutKey,
+      activityTitle,
+      activityDesc,
+      habits: [
+        { id: 'water', text: 'Full water bottle kept at desk & refilled' },
+        { id: 'move', text: 'Desk-anchored walk (+2,000 steps/day over baseline)' },
+        { id: 'breaks', text: 'Two 5-min stand/stretch breaks between calls' }
+      ],
+      nutrition: [
+        { id: 'protein', text: 'Protein anchor at 2+ meals (Greek yogurt, eggs, chicken, beans)' },
+        { id: 'plate', text: isDietBreak ? 'Eat at maintenance calories (rehearse keeping weight flat)' : 'Balanced plate check (½ veggies/fruit, ¼ protein, ¼ carbs)' }
+      ],
+      weekTitle: isDietBreak ? `Week ${cycleWeek} maintenance break:` : `Week ${cycleWeek} steady cadence:`,
+      weekDesc: isDietBreak
+        ? 'Practice eating at maintenance for 1–2 weeks to lower diet fatigue and prevent rebound.'
+        : 'Repeat your sustainable lifting and walking rhythm while watching your 7-day trend average.'
+    };
   }
 
   function showToast(msg) {
@@ -663,60 +843,132 @@ tailwind.config = {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // ---- TODAY VIEW ----
-  function getDayCompletionCount(dayNum) {
-    const info = SCHEDULE[dayNum - 1];
-    const ds = getDayState(dayNum);
-    const total = info.habits.length + info.nutrition.length + (ds.survival ? 0 : 1);
+  // ---- TODAY VIEW & REAL CALENDAR ----
+  function getDateCompletionCount(iso) {
+    const info = getPlanInfoForDate(iso);
+    const ds = state.daysByDate[iso] || { survival: false, checks: {}, workoutDone: false };
+    const total = info.habits.length + info.nutrition.length + (ds.survival || info.workoutKey === 'R' ? 0 : 1);
     let done = 0;
-    info.habits.forEach(h => { if (ds.checks[h.id]) done++; });
-    info.nutrition.forEach(n => { if (ds.checks[n.id]) done++; });
-    if (!ds.survival && ds.workoutDone) done++;
+    info.habits.forEach(h => { if (ds.checks && ds.checks[h.id]) done++; });
+    info.nutrition.forEach(n => { if (ds.checks && ds.checks[n.id]) done++; });
+    if (!ds.survival && info.workoutKey !== 'R' && ds.workoutDone) done++;
     return { done, total };
   }
 
-  function renderTodayView() {
-    const dayInfo = SCHEDULE[state.selectedDay - 1];
-    const ds = getDayState(state.selectedDay);
-    const weekMeta = WEEK_META[dayInfo.week];
+  function renderCalendar() {
+    const today = todayISO();
+    const calAnchor = parseISODate(state.calMonthISO);
+    const monthLabel = calAnchor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    document.getElementById('cal-month-label').textContent = monthLabel;
 
-    // Week buttons
-    document.querySelectorAll('.week-btn').forEach(btn => {
-      const w = Number(btn.dataset.week);
-      const active = w === dayInfo.week;
-      btn.className = `week-btn px-2.5 py-1 rounded-lg text-xs font-medium transition ${active ? 'bg-navy-900 text-white' : 'bg-muted text-zinc-600 hover:text-zinc-900'}`;
-    });
-    document.getElementById('week-summary-pill').textContent = `Day ${dayInfo.day} / 28`;
-
-    // 7-day strip
-    const startDay = (dayInfo.week - 1) * 7 + 1;
-    const strip = document.getElementById('day-strip');
-    strip.innerHTML = '';
+    // 7-day real week strip centered on selectedDate's Monday
+    const mondayISO = getMondayISO(state.selectedDate);
+    const weekStrip = document.getElementById('week-strip');
+    weekStrip.innerHTML = '';
     let activeDaysInWeek = 0;
-    for (let d = startDay; d < startDay + 7; d++) {
-      const di = SCHEDULE[d - 1];
-      const dState = getDayState(d);
-      const { done, total } = getDayCompletionCount(d);
-      if (done > 0 || dState.survival) activeDaysInWeek++;
+    for (let i = 0; i < 7; i++) {
+      const iso = addDaysISO(mondayISO, i);
+      const dt = parseISODate(iso);
+      const pInfo = getPlanInfoForDate(iso);
+      const ds = state.daysByDate[iso] || { survival: false, checks: {}, workoutDone: false };
+      const { done, total } = getDateCompletionCount(iso);
+      if (done > 0 || ds.survival) activeDaysInWeek++;
+
+      const isSelected = iso === state.selectedDate;
+      const isToday = iso === today;
+      const isStrength = pInfo.workoutKey === 'A' || pInfo.workoutKey === 'B';
+
+      let dotClass = 'bg-transparent';
+      if (ds.survival) dotClass = 'bg-amberwarm-600';
+      else if (total > 0 && done >= total) dotClass = 'bg-emerald-600';
+      else if (done > 0) dotClass = 'bg-emerald-600/50';
+      else if (isStrength) dotClass = 'bg-pulse-600';
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'day-pill relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-zinc-200/80 bg-canvas text-zinc-800 transition hover:border-zinc-400';
-      btn.setAttribute('aria-pressed', d === state.selectedDay ? 'true' : 'false');
-      const dotColor = dState.survival ? 'bg-amberwarm-600' : (done >= total ? 'bg-sage-600' : (done > 0 ? 'bg-sage-600/45' : 'bg-transparent'));
+      btn.className = `day-pill relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition hover:border-zinc-400 ${
+        isSelected ? 'border-navy-900 bg-navy-900 text-white' : 'border-zinc-200/80 bg-canvas text-zinc-800'
+      } ${isToday && !isSelected ? 'ring-2 ring-pulse-600 ring-offset-1' : ''}`;
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       btn.innerHTML = `
-        <span class="pill-sub text-[10px] font-medium text-sub uppercase">${di.dayLabel}</span>
-        <span class="text-sm font-semibold tabular-nums leading-tight">${d}</span>
-        <span class="w-1.5 h-1.5 rounded-full mt-1 ${dotColor}"></span>
+        <span class="pill-sub text-[10px] font-medium uppercase ${isSelected ? 'text-white/75' : 'text-sub'}">${pInfo.dayLabel}</span>
+        <span class="text-sm font-semibold tabular-nums leading-tight">${dt.getDate()}</span>
+        <span class="w-1.5 h-1.5 rounded-full mt-1 ${dotClass}"></span>
       `;
       btn.addEventListener('click', () => {
-        state.selectedDay = d;
-        state.activeWorkout = SCHEDULE[d - 1].workoutKey;
+        state.selectedDate = iso;
+        state.calMonthISO = iso.slice(0, 7) + '-01';
+        state.activeWorkout = pInfo.workoutKey;
         saveState();
         renderTodayView();
       });
-      strip.appendChild(btn);
+      weekStrip.appendChild(btn);
     }
+
+    // Expandable Month Grid
+    const monthPanel = document.getElementById('month-calendar-panel');
+    const toggleBtn = document.getElementById('btn-toggle-month');
+    monthPanel.classList.toggle('hidden', !state.monthViewExpanded);
+    toggleBtn.setAttribute('aria-expanded', state.monthViewExpanded ? 'true' : 'false');
+    document.getElementById('toggle-month-label').textContent = state.monthViewExpanded ? 'Hide' : 'Month';
+
+    if (state.monthViewExpanded) {
+      const year = calAnchor.getFullYear();
+      const month = calAnchor.getMonth();
+      const firstOfMonth = new Date(year, month, 1);
+      const startDow = firstOfMonth.getDay() === 0 ? 6 : firstOfMonth.getDay() - 1; // 0=Mon..6=Sun
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const grid = document.getElementById('month-grid');
+      grid.innerHTML = '';
+
+      for (let pad = 0; pad < startDow; pad++) {
+        const empty = document.createElement('div');
+        empty.className = 'h-10';
+        grid.appendChild(empty);
+      }
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const iso = formatISODate(new Date(year, month, dayNum));
+        const pInfo = getPlanInfoForDate(iso);
+        const ds = state.daysByDate[iso] || { survival: false, checks: {}, workoutDone: false };
+        const { done, total } = getDateCompletionCount(iso);
+        const isSelected = iso === state.selectedDate;
+        const isToday = iso === today;
+        const isStrength = pInfo.workoutKey === 'A' || pInfo.workoutKey === 'B';
+
+        let dotClass = 'bg-transparent';
+        if (ds.survival) dotClass = 'bg-amberwarm-600';
+        else if (total > 0 && done >= total) dotClass = 'bg-emerald-600';
+        else if (isStrength) dotClass = 'bg-pulse-600';
+        else if (done > 0) dotClass = 'bg-emerald-600/50';
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `h-10 rounded-xl flex flex-col items-center justify-center text-xs font-medium tabular-nums transition ${
+          isSelected
+            ? 'bg-navy-900 text-white'
+            : pInfo.phase === 'pre'
+              ? 'text-zinc-400 hover:bg-muted'
+              : 'text-zinc-800 hover:bg-muted'
+        } ${isToday && !isSelected ? 'ring-2 ring-pulse-600' : ''}`;
+        cell.innerHTML = `<span>${dayNum}</span><span class="w-1.5 h-1.5 rounded-full mt-0.5 ${dotClass}"></span>`;
+        cell.addEventListener('click', () => {
+          state.selectedDate = iso;
+          state.activeWorkout = pInfo.workoutKey;
+          saveState();
+          renderTodayView();
+        });
+        grid.appendChild(cell);
+      }
+      document.getElementById('plan-start-input').value = state.planStartDate;
+    }
+
+    return activeDaysInWeek;
+  }
+
+  function renderTodayView() {
+    const activeDaysInWeek = renderCalendar();
+    const dayInfo = getPlanInfoForDate(state.selectedDate);
+    const ds = getDayStateByDate(state.selectedDate);
 
     // Hero styling & Survival toggle
     const hero = document.getElementById('day-hero');
@@ -738,14 +990,14 @@ tailwind.config = {
       banner.classList.add('hidden');
     }
 
-    document.getElementById('day-phase-badge').textContent = weekMeta.badge;
+    document.getElementById('day-phase-badge').textContent = dayInfo.badge;
     document.getElementById('day-title').textContent = dayInfo.title;
     document.getElementById('day-subtitle').textContent = ds.survival
       ? 'Today is about recovery, steady blood sugar, and protecting your energy.'
       : dayInfo.subtitle;
 
     // Progress
-    const { done, total } = getDayCompletionCount(state.selectedDay);
+    const { done, total } = getDateCompletionCount(state.selectedDate);
     document.getElementById('day-progress-badge').textContent = `${done} of ${total} done`;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     const bar = document.getElementById('day-progress-bar');
@@ -809,48 +1061,79 @@ tailwind.config = {
       document.getElementById('btn-open-workout').querySelector('span').textContent = dayInfo.workoutKey === 'R' ? 'View Mobility' : 'Open Workout';
     }
 
-    document.getElementById('week-focus-title').textContent = weekMeta.title;
-    document.getElementById('week-focus-desc').textContent = weekMeta.desc;
-    document.getElementById('week-completion-stat').textContent = `${activeDaysInWeek} / 7 days logged`;
+    document.getElementById('week-focus-title').textContent = dayInfo.weekTitle;
+    document.getElementById('week-focus-desc').textContent = dayInfo.weekDesc;
+    document.getElementById('week-completion-stat').textContent = `${activeDaysInWeek} / 7 days active`;
     lucide.createIcons();
   }
 
-  document.querySelectorAll('.week-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const targetWeek = Number(btn.dataset.week);
-      state.selectedDay = (targetWeek - 1) * 7 + 1;
-      state.activeWorkout = SCHEDULE[state.selectedDay - 1].workoutKey;
-      saveState();
-      renderTodayView();
-    });
+  document.getElementById('btn-prev-period').addEventListener('click', () => {
+    if (state.monthViewExpanded) {
+      const dt = parseISODate(state.calMonthISO);
+      dt.setMonth(dt.getMonth() - 1);
+      state.calMonthISO = formatISODate(new Date(dt.getFullYear(), dt.getMonth(), 1));
+    } else {
+      state.selectedDate = addDaysISO(state.selectedDate, -7);
+      state.calMonthISO = state.selectedDate.slice(0, 7) + '-01';
+      state.activeWorkout = getPlanInfoForDate(state.selectedDate).workoutKey;
+    }
+    saveState();
+    renderTodayView();
   });
 
-  document.getElementById('btn-prev-day').addEventListener('click', () => {
-    if (state.selectedDay > 1) {
-      state.selectedDay--;
-      state.activeWorkout = SCHEDULE[state.selectedDay - 1].workoutKey;
+  document.getElementById('btn-next-period').addEventListener('click', () => {
+    if (state.monthViewExpanded) {
+      const dt = parseISODate(state.calMonthISO);
+      dt.setMonth(dt.getMonth() + 1);
+      state.calMonthISO = formatISODate(new Date(dt.getFullYear(), dt.getMonth(), 1));
+    } else {
+      state.selectedDate = addDaysISO(state.selectedDate, 7);
+      state.calMonthISO = state.selectedDate.slice(0, 7) + '-01';
+      state.activeWorkout = getPlanInfoForDate(state.selectedDate).workoutKey;
+    }
+    saveState();
+    renderTodayView();
+  });
+
+  document.getElementById('btn-jump-today').addEventListener('click', () => {
+    const t = todayISO();
+    state.selectedDate = t;
+    state.calMonthISO = t.slice(0, 7) + '-01';
+    state.activeWorkout = getPlanInfoForDate(t).workoutKey;
+    saveState();
+    renderTodayView();
+    showToast('Jumped to today');
+  });
+
+  document.getElementById('btn-toggle-month').addEventListener('click', () => {
+    state.monthViewExpanded = !state.monthViewExpanded;
+    if (state.monthViewExpanded) {
+      state.calMonthISO = state.selectedDate.slice(0, 7) + '-01';
+    }
+    saveState();
+    renderTodayView();
+  });
+
+  document.getElementById('plan-start-input').addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+      state.planStartDate = val;
       saveState();
       renderTodayView();
+      showToast(`Plan start set to ${formatReadableDate(val)}`);
     }
   });
-  document.getElementById('btn-next-day').addEventListener('click', () => {
-    if (state.selectedDay < 28) {
-      state.selectedDay++;
-      state.activeWorkout = SCHEDULE[state.selectedDay - 1].workoutKey;
-      saveState();
-      renderTodayView();
-    }
-  });
+
   document.getElementById('btn-survival').addEventListener('click', () => {
-    const ds = getDayState(state.selectedDay);
+    const ds = getDayStateByDate(state.selectedDate);
     ds.survival = !ds.survival;
     saveState();
     renderTodayView();
     showToast(ds.survival ? 'Survival Mode turned on' : 'Survival Mode turned off');
   });
   document.getElementById('btn-open-workout').addEventListener('click', () => {
-    const ds = getDayState(state.selectedDay);
-    state.activeWorkout = ds.survival ? 'R' : SCHEDULE[state.selectedDay - 1].workoutKey;
+    const ds = getDayStateByDate(state.selectedDate);
+    state.activeWorkout = ds.survival ? 'R' : getPlanInfoForDate(state.selectedDate).workoutKey;
     switchTab('workout');
   });
 
@@ -929,7 +1212,7 @@ tailwind.config = {
   function renderWorkoutView() {
     const key = state.activeWorkout || 'A';
     const wo = WORKOUTS[key];
-    const ds = getDayState(state.selectedDay);
+    const ds = getDayStateByDate(state.selectedDate);
 
     document.querySelectorAll('.wo-tab-btn').forEach(btn => {
       const active = btn.dataset.workout === key;
@@ -967,7 +1250,7 @@ tailwind.config = {
       container.appendChild(card);
     });
 
-    document.getElementById('wo-sync-label').textContent = `Saving progress to Day ${state.selectedDay} (${wo.duration} · ${wo.equipment})`;
+    document.getElementById('wo-sync-label').textContent = `Saving progress to ${formatReadableDate(state.selectedDate)} (${wo.duration} · ${wo.equipment})`;
     const completeBtn = document.getElementById('btn-complete-day-workout');
     if (ds.workoutDone) {
       completeBtn.textContent = "Workout Logged ✓";
@@ -988,20 +1271,15 @@ tailwind.config = {
   });
 
   document.getElementById('btn-complete-day-workout').addEventListener('click', () => {
-    const ds = getDayState(state.selectedDay);
+    const ds = getDayStateByDate(state.selectedDate);
     ds.workoutDone = !ds.workoutDone;
     saveState();
     renderWorkoutView();
-    showToast(ds.workoutDone ? `Day ${state.selectedDay} workout marked done` : 'Workout status updated');
+    showToast(ds.workoutDone ? `Workout logged for ${formatReadableDate(state.selectedDate)}` : 'Workout status updated');
   });
 
   // ---- WEIGHT TREND VIEW ----
   let weightChart = null;
-  function todayISO() {
-    const d = new Date();
-    const off = d.getTimezoneOffset();
-    return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
-  }
   document.getElementById('w-date').value = todayISO();
 
   function renderWeightView() {
@@ -1167,7 +1445,7 @@ tailwind.config = {
 
   document.getElementById('btn-reset-progress').addEventListener('click', () => {
     openConfirm('Reset daily check-offs?', 'This clears your 28-day habit checks, workout blocks, and Survival Mode toggles. Weight check-ins will stay intact.', () => {
-      state.days = {};
+      state.days = {}; state.daysByDate = {};
       saveState();
       renderTodayView();
       if (state.activeTab === 'workout') renderWorkoutView();
